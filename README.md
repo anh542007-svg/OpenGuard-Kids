@@ -4,7 +4,6 @@
 **Nhóm thực hiện:** Nguyễn Bá Việt Huy (25122050 · `@viethuyadhd-bit`) · Phạm Nguyễn Quốc Vinh (25122057 · `@VinhPhamNgQ`) · Lê Tuấn Anh (25122059 · `@anh542007-svg`) — Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM.
 
 * **Kho mã nguồn sạch (GitHub):** https://github.com/anh542007-svg/OpenGuard-Kids
-* **Video demo thuyết trình (YouTube, có hình sinh viên):** https://youtu.be/f8PfmceSnQg
 
 OpenGuard Kids là hệ thống quản lý thời gian sử dụng, ứng dụng và tên miền trên Windows 10/11 x64 theo kiến trúc client–server gồm Windows Service (`OGKLab3`), giao diện khay minh bạch (Tray UI), DNS proxy cục bộ (`127.0.0.1:53`), Proxy HTTP(S) tùy chọn (`127.0.0.1:18744`), máy chủ FastAPI và Dashboard web hỗ trợ trình duyệt di động. Hệ thống tuân thủ 6 nguyên tắc minh bạch (NT1–NT6), tối thiểu hóa dữ liệu (không chụp màn hình, không ghi phím, không đọc nội dung riêng tư, không giải mã TLS) và chỉ triển khai trên thiết bị có sự đồng ý của chủ sở hữu.
 
