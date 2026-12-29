@@ -1,4 +1,4 @@
-"""Read-only Windows evidence collector. Run from the OGK repository root."""
+"""Read-only Windows evidence collector. Run from the OGK repository root.""" 
 import json
 import os
 from pathlib import Path
