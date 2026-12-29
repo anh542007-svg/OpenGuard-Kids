@@ -1,0 +1,3 @@
+NT6 — Ghi nhận quan sát của người thử trên Windows Service
+Người thử xác nhận trong hội thoại: Ctrl + Alt + Delete có hoạt động; laptop không hỗ trợ gọi khẩn cấp.
+Không phải log tự động. Không thực hiện cuộc gọi khẩn cấp thật.

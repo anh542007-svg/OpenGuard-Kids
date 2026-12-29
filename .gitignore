@@ -1,0 +1,69 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.ruff_cache/
+
+# Virtualenv, local runtime & build/package artifacts
+.venv/
+.lab/
+build/
+dist/
+export/
+_cong_cu_quay_demo/
+_cong_cu_quay_demo.zip
+demo/
+demo_shots/
+demo_studio/
+
+# Internal working notes & instructor prompt copies (not part of clean submission repo)
+LOI.md
+CON_THIEU.md
+DoAn_UD_QL_SD_PC_TreEm.pdf
+docs/DoAn_UD_QL_SD_PC_TreEm.docx
+docs/BaoCao_OpenGuardKids.docx
+docs/nhat_ki_ai_cua_vinh/
+
+# IDE
+.vscode/
+.idea/
+
+# LaTeX intermediate & duplicate compiled artifacts (keep final PDFs in docs/)
+docs/latex/build/
+docs/latex/*.aux
+docs/latex/*.log
+docs/latex/*.out
+docs/latex/*.toc
+docs/latex/*.fls
+docs/latex/*.fdb_latexmk
+docs/latex/*.synctex.gz
+docs/latex/main.pdf
+docs/latex/technical.pdf
+docs/latex/ai_usage.pdf
+
+# Runtime secrets & local databases (never commit)
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+identity.bin
+new.bin
+wipe.bin
+tray.token
+*.key
+
+# Graphify
+graphify/
+_phu-tro/graphify/
+graphify-out/
+.graphifyignore
+
+# AI Agents & Skills (keep project's agent/ source directory tracked)
+.agents/
+.agent/
+AGENTS.md
+.gemini/
+GEMINI.md
+.claude/
+CLAUDE.md
+skills/
+SKILL.md

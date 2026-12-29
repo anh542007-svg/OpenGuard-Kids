@@ -1,0 +1,9 @@
+test_f51_password_lock_and_ip_limit (test_f5_auth_acceptance.F5AuthAcceptance.test_f51_password_lock_and_ip_limit) ... F5.1 scrypt N=32768 r=8 p=1 verifier=PASS; five failures lock; correct password rejected; lock_seconds_about=900; IP request 21=429
+ok
+test_f52_session_and_form_csrf (test_f5_auth_acceptance.F5AuthAcceptance.test_f52_session_and_form_csrf) ... F5.2 Secure HttpOnly SameSite=Lax; session TTL=43200; invalid CSRF parent=16/16 child=2/2; logout replay=401; expired session=401
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 9.193s
+
+OK

@@ -1,0 +1,5 @@
+Tổng hợp đầu ra người thử gửi trong hội thoại.
+Dashboard: 7 ứng dụng, gồm calculatorapp.exe, notepad.exe, powershell.exe, windowsterminal.exe, rvrvpngui.exe, cmd.exe, opera.exe. Notepad hiển thị tiền tố SHA-256 9e72114b5cc0...; Get-FileHash của tiến trình Notepad Microsoft Store: 9E72114B5CC0A587CEA8A8336F15B17FE321BD026FB96A12AA6AC4AB6F52065C. Tên và tiền tố khớp; giao diện không hiển thị hash đầy đủ.
+System32 notepad.exe và bản sao game.exe: 2D0B3948C1EDC5C6A1D1F3E3658613252CFBBFA1B98B46CB7CC8E5BF2EFB158F. game.exe đã tự thoát trước khi áp dụng chính sách (GAME_EXITED=True).
+Bản sao Notepad Microsoft Store và game.exe có cùng hash 9E72114B5CC0A587CEA8A8336F15B17FE321BD026FB96A12AA6AC4AB6F52065C; thông báo thiếu Microsoft.UI.Windowing.Core.dll. Chưa áp dụng chặn. Không tính là chặn thành công.
+Giữ nghiệm thu cơ chế SHA-256 bằng tệp thử độc lập của MAIN F1; tiêu chí đúng Notepad thật vẫn có giới hạn. Không yêu cầu lặp lại trên môi trường Notepad hiện tại. Ping.exe chỉ được đề xuất, chưa thử.

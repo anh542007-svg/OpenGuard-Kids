@@ -1,0 +1,9 @@
+<section class="card" id="tasks">
+<div class="chart-title"><div><h2>Nhiệm vụ gia đình</h2><p>Hoàn thành nhiệm vụ và nhận thêm 15 phút trên máy gửi xác nhận sau khi phụ huynh duyệt.</p></div></div>
+{% if not kid %}<details><summary>Giao nhiệm vụ</summary><form class="stack" method="post" action="/reports/{{ child.id }}/tasks"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="labeled">Tên nhiệm vụ<input name="title" maxlength="64" required placeholder="Ví dụ: Chuẩn bị sách cho ngày mai"></label><div><button>Giao nhiệm vụ</button></div></form></details>{% endif %}
+{% if tasks %}<ul class="records">{% for t in tasks %}<li>
+<strong>{{ t.title }}</strong><p class="sub">{{ {'open':'Đang thực hiện','submitted':'Chờ phụ huynh xác nhận','approved':'Đã duyệt thêm 15 phút','cancelled':'Đã hủy'}[t.state] }}</p>
+{% if kid and t.state=='open' %}<form method="post" action="/child/tasks/{{ t.id }}/submit"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Em đã hoàn thành</button></form>
+{% elif not kid and t.state in ('open','submitted') %}<form class="actions" method="post" action="/reports/{{ child.id }}/tasks/{{ t.id }}/review"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% if t.state=='submitted' %}<button name="decision" value="approve">Duyệt thưởng 15 phút</button><button class="secondary" name="decision" value="return">Mời em làm tiếp</button>{% else %}<button class="secondary" name="decision" value="cancel">Hủy nhiệm vụ</button>{% endif %}</form>{% endif %}
+</li>{% endfor %}</ul>{% else %}<p class="empty">Chưa có nhiệm vụ.</p>{% endif %}</section>

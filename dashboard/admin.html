@@ -1,0 +1,5 @@
+{% extends "layout.html" %}
+{% block title %}Bảo trì OGK{% endblock %}
+{% block area %}Bảo trì{% endblock %}
+{% block utility %}<form style="margin-inline-start:auto" action="/auth/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="utility">Đăng xuất</button></form>{% endblock %}
+{% block content %}<div class="title-row"><h1>Trạng thái dịch vụ</h1></div><dl class="grid"><div class="card"><dt>Thiết bị đã ghép</dt><dd class="stat"><strong>{{ counts.device }}</strong></dd></div><div class="card"><dt>Chờ xác nhận xóa</dt><dd class="stat"><strong>{{ counts.wipe_receipt }}</strong></dd></div></dl>{% endblock %}

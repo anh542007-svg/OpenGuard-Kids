@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block title %}{{ child.alias }} · Báo cáo gia đình{% endblock %}
+{% block area %}{{ 'Góc của em' if kid else 'Đồng hành cùng con' }}{% endblock %}
+{% block content %}
+{% if not kid %}<a href="/">← Thiết bị gia đình</a>{% endif %}
+<header class="title-row report-heading{% if kid %} kid-intro{% endif %}">{% if kid %}<img class="kid-art" src="/assets/family-desk.webp" alt="">{% endif %}
+<div><p class="profile-name">{{ child.alias }}</p><h1>{{ ('Hôm nay em đã dùng gì?' if period=='today' else 'Em đã dùng máy thế nào?') if kid else 'Báo cáo sử dụng' }}</h1></div>
+<nav class="actions" aria-label="Thao tác báo cáo"><a class="button secondary" href="#requests">Yêu cầu</a>{% if not kid %}<a class="button secondary" href="/reports/{{ child.id }}/csv?period={{ period }}&amp;day={{ day }}">Tải CSV kỳ này</a><button type="button" class="secondary print-report" onclick="window.print()">In / Lưu PDF</button>{% endif %}</nav></header>
+<div class="stack">
+{% include "analytics.html" %}
+{% macro pager(anchor,page,more) -%}
+{% if page>1 or more %}<nav class="pager" aria-label="Phân trang {{ 'yêu cầu' if anchor=='requests' else 'nhật ký' }}">
+{% for pg,label in [(page-1,'Trang trước'), (page+1,'Trang tiếp')] %}{% if (loop.first and page>1) or (loop.last and more) %}
+<a href="?period={{ period }}&amp;day={{ day }}&amp;requests_page={{ pg if anchor=='requests' else requests_page }}&amp;audit_page={{ pg if anchor=='changes' else audit_page }}#{{ anchor }}">{{ label }}</a>
+{% endif %}{% endfor %}<span>Trang {{ page }}</span></nav>{% endif %}
+{%- endmacro %}
+<section class="card" id="requests"><div class="spread card-head"><h2>{{ 'Em muốn nhắn phụ huynh' if kid else 'Yêu cầu của con' }}</h2>
+<a href="?period={{ period }}&amp;day={{ day }}#requests">Cập nhật phản hồi</a></div>
+{% if kid %}<form method="post" action="/child/requests"><input type="hidden" name="csrf" value="{{ csrf }}"><button name="kind" value="time">Xin thêm 15 phút</button></form>
+<details><summary>Em nghĩ trang này bị chặn nhầm</summary><form class="stack" method="post" action="/child/requests"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="labeled">Tên miền<input required name="subject" maxlength="253" list="recent-blocks" placeholder="example.org"></label><datalist id="recent-blocks">{% for domain,n in report.blocked_sites %}<option value="{{ domain }}">{% endfor %}</datalist>{% if report.blocked_sites %}<small>Em có thể chọn một tên miền đã bị chặn trong kỳ đang xem hoặc gõ tên trang cụ thể.</small>{% endif %}<div><button name="kind" value="domain">Gửi yêu cầu</button></div></form></details>{% endif %}
+{% if requests %}<ul class="records">{% for r in requests %}<li>
+<div class="spread"><strong>{{ 'Xin thêm 15 phút' if r.kind=='time' else 'Kiểm tra miền ' ~ r.subject }}</strong><time>{{ r.created|vntime }}</time></div>
+{% if r.result=='pending' %}<span class="state">Chờ phản hồi</span>
+{% if not kid %}<form class="actions top-space" method="post" action="/reports/{{ child.id }}/review"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="rid" value="{{ r.id }}"><button name="decision" value="approved">Đồng ý</button><button class="secondary" name="decision" value="declined">Giữ luật hiện tại</button></form>{% endif %}
+{% else %}<p>{{ r.note }} <time>({{ r.answered|vntime }})</time></p>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="empty">Chưa có yêu cầu.</p>{% endif %}{{ pager('requests',requests_page,more_req) }}</section>
+{% include "tasks.html" %}
+<section class="card" id="changes"><h2 class="card-head">Ai đã thay đổi quy tắc?</h2>
+{% if audit %}<ul class="records">{% for a in audit %}<li><div class="spread"><strong>{{ actions.get(a.action,a.action) }}</strong><time>{{ a.at|vntime }}</time></div><p class="sub">{% if a.action == "device_enrolled" %}Thiết bị (mã do {{ a.login }} cấp){% else %}{{ a.login }}{% endif %}</p>
+<details><summary>Xem thay đổi</summary><div class="log"><p>Trước: <code>{{ a.old_value or '—' }}</code></p><p>Sau: <code>{{ a.new_value or '—' }}</code></p><p>IP: {{ a.ip }}</p></div></details></li>{% endfor %}</ul>{% else %}<p class="empty">Chưa có thay đổi.</p>{% endif %}{{ pager('changes',audit_page,more_audit) }}</section>
+{% if not kid %}<details class="card danger-zone"><summary>Xóa toàn bộ dữ liệu của con tôi</summary><p>Máy chủ xóa hồ sơ, báo cáo, yêu cầu và luật. Máy đã ghép xóa bộ đệm khi liên lạc lại bằng agent đã cập nhật.</p><form class="stack top-space" method="post" action="/reports/{{ child.id }}/erase"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="labeled">Gõ đúng tên hồ sơ<input required name="confirm" autocomplete="off"></label><div><button class="warn">Xóa toàn bộ dữ liệu</button></div></form></details>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const printFolds = [...document.querySelectorAll("details.data-fold")];
+window.addEventListener("beforeprint", () => {
+  for (const el of printFolds) {
+    el.dataset.wasOpen = el.open ? "1" : "0";
+    el.open = true;
+  }
+});
+window.addEventListener("afterprint", () => {
+  for (const el of printFolds) {
+    if (el.dataset.wasOpen === "0") el.open = false;
+  }
+});
+</script>
+{% endblock %}

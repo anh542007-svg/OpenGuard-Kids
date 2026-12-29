@@ -1,0 +1,42 @@
+\section{M4 -- Đánh giá hiệu năng}
+\label{ch:m4}
+\subsection{Môi trường và nguồn dữ liệu}
+Các phép đo được thực hiện theo chế độ Service, với 12 bộ xử lý logic và RAM hệ thống xấp xỉ 16 GiB. Bộ lọc DNS của OGK chạy trên cổng 53, kết quả được lưu ở các file CSV và JSON gốc. Các bảng dưới đây được tính từ 30 quan sát cho mỗi chỉ số, tương ứng số mẫu tối thiểu được quy định trong đề.
+
+\subsection{Phương pháp lấy mẫu}
+CPU và RAM được quan sát khi Agent ở trạng thái không có tải đáng kể và khi thực hiện các công việc kiểm tra/giải quyết truy vấn. Đối với thời gian DNS, phép đo phân biệt truy vấn trực tiếp đến resolver đối chứng với truy vấn qua DNS proxy OGK; cả hai tập phải có cấu trúc và điều kiện mạng được ghi nhận để so sánh. Độ trễ chính sách được xác định từ khi cấu hình thay đổi ở phía phụ huynh đến khi Agent nhận và áp dụng phiên bản mới.
+
+\begin{equation}
+ P_{50}=Q_{0.50}(x_1,\ldots,x_n),\qquad P_{95}=Q_{0.95}(x_1,\ldots,x_n),\qquad n\ge 30.
+\end{equation}
+
+Ở đây $Q_p$ là phân vị thứ $p$ của tập quan sát, tính theo nearest-rank: $Q_p=x_{(\lceil np\rceil)}$, với $x_{(i)}$ là mẫu thứ $i$ sau khi sắp tăng dần. Trung vị phản ánh độ trễ thường gặp, trong khi p95 phản ánh phần đuôi có độ trễ cao hơn. Vì điều kiện mạng và khả năng cache thay đổi, cả hai thông số đều cần được công bố thay vì chỉ báo trung bình.
+
+\subsection{Kết quả tổng hợp}
+\begin{table}[htbp]\centering\small\caption{Số liệu hiệu năng Windows, 30 mẫu mỗi chỉ số}\label{tab:m4stats}
+\begin{tabularx}{\linewidth}{Yrrl}\toprule
+\textbf{Chỉ số} & \textbf{p50} & \textbf{p95} & \textbf{Đơn vị}\\\midrule
+CPU Agent không tải & 1,500 & 7,700 & \%\\
+CPU Agent có tải & 7,700 & 15,600 & \%\\
+RAM Agent không tải & 127,102 & 127,172 & MiB\\
+RAM Agent có tải & 127,180 & 127,180 & MiB\\
+DNS truy vấn trực tiếp & 1,738 & 6,014 & ms\\
+DNS thông qua OGK & 7,564 & 23,596 & ms\\
+Thời gian đồng bộ chính sách & 1063,924 & 1130,666 & ms\\
+\bottomrule\end{tabularx}\end{table}
+
+Dữ liệu gốc chứng minh đã đáp ứng điều kiện số lượng mẫu 30 cho từng nhóm phép đo trong lượt thử. Các phần trăm CPU không thể tự chuyển thành mức tiêu thụ pin hoặc tải hệ thống tuyệt đối; RSS cộng dồn không thể được diễn giải là tổng RAM độc quyền của mọi tiến trình nếu không biết rõ cơ chế đo. Vì vậy, chỉ đưa ra nhận xét tương ứng với định nghĩa chỉ số đã ghi lại.
+
+\subsection{Chi phí phân giải DNS}
+Trung vị truy vấn DNS trực tiếp là 1,738 ms, còn qua OGK là 7,564 ms, tạo chênh lệch khoảng 5,826 ms trong lượt thử đã đo. p95 tăng từ 6,014 ms lên 23,596 ms, chênh khoảng 17,582 ms. Đây là chi phí tổng quan sát được của đường đi có proxy và các điều kiện mạng liên quan, không nên toàn bộ quy cho thao tác phân loại tên miền do kết quả upstream và cache có thể khác nhau.
+\begin{figure}[H]\centering\includegraphics[width=.78\linewidth]{assets/m4_dns_samples.png}\caption{Dãy số liệu độ trễ DNS trên Windows của phép đo trực tiếp và qua OGK.}\label{fig:m4dns}\end{figure}
+
+Độ trễ tăng là đánh đổi có thể chấp nhận đối với một lớp DNS proxy cục bộ nếu người dùng không cảm nhận chậm rõ trong phần lớn thao tác duyệt, nhưng không thể kết luận chỉ từ dữ liệu DNS mà không thử nghiệm tải trang trong điều kiện mạng thực tế. Cần giữ tập CSV để có thể tái tính phân vị, kiểm tra ngoại lệ và đối chiếu khi đổi thuật toán xử lý DNS.
+
+\subsection{Độ trễ áp dụng chính sách}
+Thời gian Dashboard--Agent có trung vị 1063,924 ms và p95 1130,666 ms, với giá trị lớn nhất 1131,233 ms. Cả 30 mẫu cập nhật chính sách đều dưới ngưỡng 60 giây của F4. Sự khác biệt giữa các quan sát được minh họa ở hình~\ref{fig:m4policy}. Tuy nhiên, số liệu đo cho cập nhật chính sách không thay thế kiểm thử riêng cho lệnh khẩn có ngưỡng năm giây. Trên Windows, công cụ kết thúc đo khi đọc được trạng thái mới ở Agent. Người thử xác nhận riêng hiệu ứng trên màn hình (F4.2, báo cáo chính).
+\begin{figure}[H]\centering\includegraphics[width=.78\linewidth]{assets/m4_policy_samples.png}\caption{Dãy thời gian áp dụng chính sách từ Dashboard tới Agent.}\label{fig:m4policy}\end{figure}
+
+\subsection{CPU, RAM và ý nghĩa vận hành}
+Trong thí nghiệm, CPU Agent khi rảnh có p50 1,5\%, khi có tải đạt p50 7,7\%; p95 tương ứng 7,7\% và 15,6\%. RAM RSS cộng dồn gần 127,1--127,2 MiB ở cả hai trạng thái. RAM gần như không thay đổi giữa hai trạng thái; tải CPU tăng khi xử lý công việc.
+

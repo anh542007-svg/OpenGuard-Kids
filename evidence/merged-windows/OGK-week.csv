@@ -1,0 +1,27 @@
+﻿Ngày,Thời lượng (giây)
+07/12,0
+08/12,0
+09/12,0
+10/12,0
+11/12,0
+12/12,0
+13/12,213
+
+Ứng dụng
+Tên ứng dụng,Giây
+msedge.exe,77
+opera.exe,68
+python.exe,48
+powershell.exe,7
+explorer.exe,5
+snippingtool.exe,4
+ogkagent.exe,3
+windowsterminal.exe,1
+
+Tên miền
+Tên miền,Lượt hỏi DNS
+
+Miền bị chặn
+Tên miền,Lượt chặn DNS
+
+Số lần bị chặn,7

@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block title %}Bảo mật tài khoản · OGK{% endblock %}
+{% block area %}Tài khoản phụ huynh{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+<header class="title-row"><h1>Bảo mật tài khoản</h1></header><section class="card stack"><h2>Xác thực hai bước</h2>
+{% if recovery %}<p>Hãy lưu sáu mã khôi phục ở nơi riêng tư. Mỗi mã dùng được một lần nếu bạn mất điện thoại. Các mã chỉ hiển thị ở lần này.</p><ul>{% for c in recovery %}<li><code>{{ c }}</code></li>{% endfor %}</ul>{% endif %}
+{% if secret %}
+<p>Trong ứng dụng xác thực, thêm khóa thủ công, đặt tên OGK và chọn mã theo thời gian, 6 chữ số, chu kỳ 30 giây. Khóa này có hiệu lực thiết lập trong 10 phút.</p><code style="overflow-wrap:anywhere">{{ secret }}</code>
+<form class="stack" method="post" action="/tai-khoan/totp/confirm"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="labeled">Mã 6 chữ số<input required name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><div><button>Xác nhận và bật</button></div></form>
+{% elif enabled %}<p>Đã bật xác thực bằng ứng dụng. Khi đăng nhập, nhập mã hiện thời hoặc một mã khôi phục còn hiệu lực.</p><details><summary>Tắt xác thực hai bước</summary><form class="stack" method="post" action="/tai-khoan/totp/disable"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="labeled">Mật khẩu hiện tại<input required name="password" type="password" autocomplete="current-password"></label><label class="labeled">Mã xác thực hoặc mã khôi phục<input required name="code" autocomplete="one-time-code"></label><div><button>Tắt xác thực hai bước</button></div></form></details>
+{% else %}<p>Khi bật, mỗi lần đăng nhập cần thêm mã từ ứng dụng xác thực của bạn.</p>
+<form class="stack" method="post" action="/tai-khoan/totp/setup"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="labeled">Mật khẩu hiện tại<input required name="password" type="password" autocomplete="current-password"></label><div><button>Thiết lập ứng dụng xác thực</button></div></form>{% endif %}</section>
+<section class="card stack" id="change-password"><h2>Đổi mật khẩu</h2>
+{% if notice %}<p class="state">{{ notice }}</p>{% endif %}
+<p>Mật khẩu mới cần tối thiểu 10 ký tự. Sau khi đổi, mọi phiên đăng nhập trên trình duyệt khác sẽ tự động đăng xuất.</p>
+<form class="stack" method="post" action="/tai-khoan/password">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="labeled">Mật khẩu hiện tại<input required name="current_password" type="password" autocomplete="current-password"></label>
+<label class="labeled">Mật khẩu mới (ít nhất 10 ký tự)<input required name="new_password" type="password" minlength="10" autocomplete="new-password"></label>
+<label class="labeled">Nhập lại mật khẩu mới<input required name="confirm_password" type="password" minlength="10" autocomplete="new-password"></label>
+<div><button>Cập nhật mật khẩu</button></div>
+</form></section>
+<section class="card" id="account-audit"><h2>Nhật ký quản trị tài khoản</h2>
+{% set labels={'child_erased':'Xóa hồ sơ','totp_setup':'Thiết lập TOTP','totp_enabled':'Bật TOTP','totp_disabled':'Tắt TOTP','password_changed':'Đổi mật khẩu','password_reset':'Đặt lại mật khẩu cục bộ','login_locked':'Tạm khóa đăng nhập'} %}
+{% if account_audit %}<ul class="records">{% for a in account_audit %}<li><strong>{{ labels.get(a.action,a.action) }}</strong> · <time>{{ a.at|vntime }}</time><p>{{ a.login }}</p><p>Trước: {{ a.old_value or '—' }}</p><p>Sau: {{ a.new_value or '—' }}</p><p>IP: {{ a.ip }}</p></li>{% endfor %}</ul>{% else %}<p>Chưa có thay đổi.</p>{% endif %}
+{% if audit_page>1 %}<a href="?audit_page={{ audit_page-1 }}#account-audit">Trang trước</a>{% endif %}
+{% if more_audit %}<a href="?audit_page={{ audit_page+1 }}#account-audit">Trang tiếp</a>{% endif %}</section>
+{% endblock %}

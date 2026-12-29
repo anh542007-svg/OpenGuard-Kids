@@ -1,0 +1,7 @@
+{% extends "layout.html" %}
+{% block title %}Mở báo cáo của em{% endblock %}
+{% block metadata %}<meta name="referrer" content="no-referrer">{% endblock %}
+{% block area %}Góc của em{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block content %}<div class="card sign-in"><h1>Đang mở báo cáo của em…</h1><form method="post" action="/child/enter"><input name="ticket" type="hidden"><button>Mở báo cáo</button></form></div>{% endblock %}
+{% block scripts %}<script>const form=document.forms[0];form.elements.ticket.value=location.hash.slice(1);history.replaceState(null,"","/child/open");if(form.elements.ticket.value)form.submit();</script>{% endblock %}

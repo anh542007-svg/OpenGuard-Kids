@@ -1,0 +1,75 @@
+\documentclass[12pt,a4paper]{article}
+\newcommand{\coursename}{Đồ án môn học -- OpenGuard Kids}
+\newcommand{\reportname}{Nhật ký sử dụng AI}
+\input{preamble}
+\setlength{\parskip}{4pt}
+\renewcommand{\baselinestretch}{1.15}
+\begin{document}
+\ogkCover{NHẬT KÝ SỬ DỤNG AI}{Khai báo công cụ Trí tuệ Nhân tạo và phương pháp kiểm chứng trong quá trình phát triển phần mềm}
+\pagenumbering{arabic}\setcounter{page}{1}
+
+\section{Công cụ, mục đích và phạm vi sử dụng}
+Trong quá trình thực hiện đồ án \textbf{OpenGuard Kids (OGK)}, nhóm sử dụng các công cụ Trí tuệ Nhân tạo (AI) sau ở vai trò hỗ trợ kỹ thuật và biên tập tài liệu:
+\begin{itemize}
+  \item \textbf{ChatGPT (OpenAI):} hỗ trợ phân tích yêu cầu đề bài, rà soát và gỡ lỗi mã nguồn, thiết kế ca kiểm thử, phân tích số liệu thực nghiệm và dựng khung tài liệu LaTeX/Markdown.
+  \item \textbf{Gemini (Google):} hỗ trợ rà soát tổng thể hồ sơ bàn giao, đối chiếu chéo minh chứng thực nghiệm (\code{evidence/}), chuẩn hóa tài liệu kỹ thuật (\code{THREATMODEL.md}, \code{HUONG_DAN_TEST.md}, \code{AI_USAGE.md}, \code{README.md}) và biên tập hoàn thiện báo cáo.
+\end{itemize}
+Nhóm trực tiếp triển khai mã nguồn, chạy thử nghiệm trên môi trường Windows, thu thập toàn bộ nhật ký/ảnh chụp thực tế, kiểm chứng lại mọi đoạn mã do AI gợi ý và chịu hoàn toàn trách nhiệm học thuật cũng như kỹ thuật đối với sản phẩm bàn giao.
+
+\section{Nhật ký sử dụng AI theo hạng mục công việc}
+\noindent\textit{Lưu ý:} Bảng dưới đây tổng hợp đầy đủ phạm vi sử dụng AI và cách tự kiểm chứng của cả ba thành viên theo từng phân hệ. Trong gói nộp \code{nhat_ki_ai.zip}, thư mục \path{phu_luc_log_phien_lam_viec_tieu_bieu/} đính kèm các bản ghi phiên kỹ thuật và sổ tay gỡ lỗi gốc tiêu biểu còn lưu trữ được để minh chứng bổ sung mà không thay thế bản khai báo chung này.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}p{61mm}>{\raggedright\arraybackslash}p{63mm}}
+\caption{Tổng hợp phạm vi AI hỗ trợ và cách nhóm tự kiểm chứng}\label{tab:ai_usage}\\
+\toprule
+\textbf{Giai đoạn / Phạm vi} & \textbf{Nội dung AI hỗ trợ} & \textbf{Cách nhóm tự kiểm chứng trên Windows}\\\midrule
+\endfirsthead
+\toprule
+\textbf{Giai đoạn / Phạm vi} & \textbf{Nội dung AI hỗ trợ} & \textbf{Cách nhóm tự kiểm chứng trên Windows}\\\midrule
+\endhead
+\textbf{F1 -- Thời gian sử dụng \& Ngân sách nhóm} \newline \textit{(Tuấn Anh)} &
+Đối chiếu bộ đếm đơn điệu (\code{time.monotonic()}), nhận diện ứng dụng UWP (\code{ApplicationFrameHost.exe} $\to$ \code{CoreWindow}), quét tiến trình theo ngân sách nhóm, định dạng \code{MM:SS} và viết unit test. &
+Chạy bộ kiểm thử tự động trên Windows; thực nghiệm trực tiếp trên Agent DEMO và Windows Service xác nhận hạn mức 3 phút, 60 phút, idle/khóa màn hình, cảnh báo 10/5/1 phút, ân hạn 60 giây, lùi đồng hồ 3 giờ và 2 nhóm Học tập/Trò chơi độc lập (\path{evidence/F1-*}, \path{evidence/supplementary/}).\\\midrule
+
+\textbf{F2 \& NT6 -- Ứng dụng, DNS Proxy, DoH \& Trợ giúp 111} \newline \textit{(Quốc Vinh, Tuấn Anh, Việt Huy)} &
+Rà soát lọc DNS, danh mục ứng dụng kèm SHA-256, mở rộng SafeSearch (Google, Bing, DuckDuckGo), chặn 12 điểm cuối DoH, quy tắc tường lửa Windows chặn DNS cổng \code{53/853} (\path{lab/web-session.ps1}), thiết kế Proxy HTTP(S) cục bộ không giải mã TLS (\code{127.0.0.1:18744}) và cơ chế trợ giúp 111 ngoại tuyến. &
+Thực nghiệm Windows xác nhận chặn ứng dụng đổi tên theo SHA-256, danh mục 7 ứng dụng, Chrome policy + 3 truy vấn NXDOMAIN, Proxy HTTP(S) 4/4 tình huống \code{curl.exe}, ảnh Cổng giáo dục \code{moet.gov.vn} và hướng dẫn 111 ngoại tuyến khi khóa; vượt qua toàn bộ kiểm thử tự động liên quan (\path{evidence/F2-*}, \path{evidence/merged-windows/F2-*}, \code{NT6-*}).\\\midrule
+
+\textbf{F3 -- Lược đồ, Lưu trữ 90 ngày, Xóa dữ liệu \& Xuất báo cáo} \newline \textit{(Tuấn Anh)} &
+Chuẩn hóa lược đồ 7 trường \code{event_log}, bảng chống trùng \code{event_receipt}, vòng đời 90 ngày, cơ chế xóa trực tuyến/ngoại tuyến, dọn sao lưu SQLite v7 cũ, đối chiếu xuất CSV UTF-8 và bổ sung nút In/Lưu báo cáo PDF. &
+Thực nghiệm xóa triệt để trên cả Agent DEMO và Windows Service (trực tuyến \& ngoại tuyến kết nối lại, biên nhận chờ $0 \to 1 \to 0$, hồ sơ đối chứng giữ nguyên); đối chiếu tệp \code{OGK-today.csv} và \code{OGK-week.csv} (213 giây, 7 lượt chặn); chạy kiểm thử giao diện nút in PDF.\\\midrule
+
+\textbf{F4--F5 \& NT1 -- Bảo mật, Kiểm toán, Đa phiên \& Gỡ cài đặt} \newline \textit{(Việt Huy, Quốc Vinh)} &
+Rà soát phân quyền chống IDOR, nhật ký kiểm toán tách phạm vi hồ sơ trẻ/tài khoản, \code{Passlib scrypt}, TOTP 2FA, bổ sung đổi mật khẩu trên web (\path{/tai-khoan/password}), luồng xác thực trước khi gỡ (\path{uninstall-service.ps1}), đa phiên Windows (Switch User), watchdog và ẩn nút dừng buổi thử ở chế độ Windows Service. &
+Thực nghiệm gỡ cài đặt trên Windows (sai mật khẩu HTTP 401 giữ nguyên Service, đúng mật khẩu thu hồi thiết bị và trả \code{OGK_NRPT_RULES=0}), chuyển phiên Windows 2 chiều và tự dừng Service sau khoảng 20,5--21 giây khi mất khay; kiểm tra ACL và chạy đầy đủ bộ kiểm thử bảo mật HTTPS/CSRF/TLS/AES-GCM trên Windows.\\\midrule
+
+\textbf{Tích hợp, Trình khởi chạy \& Kiểm thử hồi quy} \newline \textit{(Cả nhóm)} &
+Giải quyết xung đột khi hợp nhất các nhánh chức năng, nâng cấp trình khởi chạy đồ họa hợp nhất (\code{launcher.py} / \code{OpenGuardKids.exe}: tự nhận diện LAN UDP, hộp thoại nạp dữ liệu mẫu 7 ngày, đặt lại mật khẩu PH, bật lọc DNS 53, kiểm thử 70 miền, \path{tests/test_launcher.py}), rà soát lỗi biên và kiểm tra sạch dữ liệu trước khi đóng gói. &
+Chạy toàn bộ bộ kiểm thử tự động hợp nhất trực tiếp trên Windows đạt \textbf{228/228 bài kiểm thử (\code{OK}, 0 lỗi, 0 thất bại, 0 bỏ qua trên 36 tệp)}; lưu nhật ký gốc tại \path{tests/test-results.txt} (đồng bộ tại \path{evidence/merged-windows/Tests-228-Windows-final.txt}).\\\midrule
+
+\textbf{Tài liệu, Báo cáo \& Đóng gói nộp bài} \newline \textit{(Cả nhóm)} &
+Hỗ trợ biên tập báo cáo chính (\code{BaoCao.docx} / \code{BaoCao.pdf} kèm link Video Demo YouTube và GitHub), báo cáo kỹ thuật mạng (\code{BaoCaoKyThuatMang.pdf}), nhật ký sử dụng AI (\code{AI_USAGE.pdf}/\code{AI_USAGE.md}), bảng STRIDE/OWASP ASVS (\code{THREATMODEL.md}), chính sách riêng tư (\code{PRIVACY.md}), hướng dẫn kiểm thử (\code{HUONG_DAN_TEST.md}, \code{README.md}), rà soát \path{evidence/README.md} và kịch bản xuất gói nộp sạch (\path{lab/export-clean-submission.ps1}). &
+Nhóm tự đối chiếu từng số liệu với đề bài, mã nguồn thực tế, log PowerShell, tệp CSV và ảnh chụp Windows; biên dịch lại cả 3 tệp PDF từ LaTeX để kiểm tra bố cục, giới hạn trang ($\le 30$ trang với báo cáo chính), bảng và chú thích hình; đối chiếu các chuẩn RFC, OWASP và văn bản pháp lý chính thức.\\\bottomrule
+\end{longtable}
+
+\section{Phương pháp kiểm chứng và nguyên tắc trung thực học thuật}
+\begin{itemize}
+  \item \textbf{Không tạo dữ liệu hoặc minh chứng giả bằng AI:} Toàn bộ ảnh chụp màn hình, tệp bắt gói Wireshark, tệp CSV đo hiệu năng M4 (\code{docs/latex/data/}), báo cáo CSV và nhật ký thực nghiệm đều do thành viên nhóm chạy trực tiếp trên máy Windows thật. Một số nhật ký văn bản được lược bỏ tên người dùng, đường dẫn cá nhân hoặc mã thiết bị nhằm đảm bảo quyền riêng tư nhưng giữ nguyên toàn bộ kết quả kỹ thuật.
+  \item \textbf{Tách bạch rõ mức độ kiểm chứng:} Nhóm phân biệt rõ giữa kết quả kiểm thử tự động (228/228 bài trên 36 tệp tại Windows), thực nghiệm vận hành trực tiếp trên Windows Service/Agent, phép đo hiệu năng 30 mẫu (M4 -- chỉ áp dụng cho DNS proxy, không suy rộng sang HTTP(S) proxy) và các giới hạn kỹ thuật chưa thể ngăn triệt để (như Opera VPN, tài khoản Administrator, Safe Mode hay boot USB). Chi tiết đối chiếu xem tại \code{evidence/README.md}, \code{docs/BaoCao.pdf} và \code{docs/BaoCaoKyThuatMang.pdf}.
+  \item \textbf{Bảo mật và tuân thủ pháp lý:} Không đưa khóa bí mật, mật khẩu thật, mã khôi phục TOTP, cơ sở dữ liệu vận hành (\code{.lab/}) hay dữ liệu trẻ em thật vào hồ sơ nộp. Các nội dung tham chiếu Luật Trẻ em, Luật Bảo vệ dữ liệu cá nhân và Nghị định hướng dẫn do AI hỗ trợ tra cứu chỉ mang tính tham khảo học thuật, không thay thế thẩm định pháp lý chính thức.
+\end{itemize}
+
+\section{Xác nhận của nhóm thực hiện}
+Các thành viên xác nhận nội dung khai báo trên phản ánh trung thực phạm vi sử dụng AI và tự chịu trách nhiệm đối với toàn bộ mã nguồn, kết quả kiểm thử và báo cáo bàn giao.
+
+\begin{table}[H]\centering\small
+\caption{Danh sách thành viên xác nhận khai báo}
+\begin{tabularx}{\linewidth}{p{12mm}Yp{26mm}p{36mm}p{28mm}}\toprule
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{GitHub} & \textbf{Chữ ký}\\\midrule
+1 & Nguyễn Bá Việt Huy & \code{25122050} & \code{viethuyadhd-bit} & \\[6pt]
+2 & Phạm Nguyễn Quốc Vinh & \code{25122057} & \code{VinhPhamNgQ} & \\[6pt]
+3 & Lê Tuấn Anh & \code{25122059} & \code{anh542007-svg} & \\[6pt]\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

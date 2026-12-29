@@ -1,0 +1,23 @@
+\section{Giới thiệu và mục tiêu đồ án}
+\label{ch:intro}
+\subsection{Bối cảnh và động cơ thực hiện}
+Máy tính cá nhân ngày càng gắn liền với việc học, trao đổi thông tin và giải trí của trẻ em. Tuy nhiên, môi trường sử dụng chung cho học tập và giải trí đặt ra yêu cầu quản lý không chỉ về danh sách trang web được phép truy cập, mà còn về lịch học, thời lượng tương tác và khả năng giải thích các quyết định chặn. Một công cụ chỉ đơn thuần cắt kết nối hoặc ngăn tiến trình mà không thông báo nguyên nhân có thể khiến trẻ nhầm đó là lỗi kỹ thuật; ngược lại, giải pháp thu thập toàn bộ nội dung trình duyệt hoặc ghi lại thao tác cá nhân xâm phạm quá mức quyền riêng tư.
+
+OpenGuard Kids lựa chọn cách tiếp cận \emph{quản lý dựa trên chính sách có thể giải thích}. Phụ huynh đặt hạn mức sử dụng, lịch theo ngày và quy tắc ứng dụng/tên miền từ bảng điều khiển. Agent trên máy trẻ chịu trách nhiệm duy trì việc đếm thời gian, phát hiện ứng dụng vi phạm, xử lý truy vấn DNS và thông báo trạng thái. Trẻ vẫn có quyền xem thời gian còn lại, xem nội dung được ghi nhận và gửi yêu cầu khi thấy một quyết định chặn không phù hợp. Việc thay đổi chính sách được ghi nhật ký và hiển thị cho cả hai phía.
+
+Điểm khác biệt của đồ án không nằm ở việc tạo thêm công cụ giám sát bí mật mà ở việc cân bằng khả năng thực thi, quyền riêng tư và tính minh bạch. Do đó, hệ thống có các ranh giới chức năng rõ ràng: kiểm tra tên miền ở lớp DNS không cho phép suy luận toàn bộ nội dung trang HTTPS; thống kê thời lượng ứng dụng không đòi hỏi chụp màn hình hoặc ghi phím; hoạt động ngoại tuyến phải được duy trì trong giới hạn chính sách đã xác thực trước đó.
+
+\subsection{Mục tiêu và kết quả cần đạt}
+Đề bài quy định sáu mục tiêu học tập \cite{de}. Thứ nhất, xây dựng kiến trúc client--server bao gồm Agent cục bộ, máy chủ điều phối và dashboard phụ huynh. Thứ hai, hiện thực kiểm soát truy cập ở lớp tiến trình Windows và phân giải tên miền. Thứ ba, phân tích các con đường vượt lọc, đánh giá rủi ro còn tồn tại và đề xuất biện pháp đối phó tương xứng. Thứ tư, áp dụng nguyên tắc xác thực, phân quyền, mã hóa và tối thiểu dữ liệu. Thứ năm, thể hiện trách nhiệm pháp lý và đạo đức khi xử lý dữ liệu trẻ em. Cuối cùng, đánh giá hệ thống bằng quy trình kiểm thử có thể lặp lại, bao gồm dữ liệu hiệu năng, khả năng chịu lỗi và bài thử điều chỉnh đồng hồ.
+
+Các yêu cầu chức năng được phân thành F1--F5; phần kỹ thuật mạng và hệ thống gồm M1--M6. Báo cáo chính phân tích thiết kế, mã nguồn và những kết quả đã được thu thập; báo cáo kỹ thuật riêng đi sâu vào luồng gói tin, các đường vượt lọc và phép đo thực nghiệm. Trong cả hai tài liệu, sự tồn tại của mã nguồn được phân biệt với kết quả thử nghiệm trên Windows. Cách phân loại này nhằm tránh đồng nhất một chức năng đã được lập trình với một tiêu chí đã được nghiệm thu đạt.
+
+\subsection{Phạm vi triển khai}
+Nền tảng mục tiêu là Windows 10/11 x64. Thành phần Agent và Service sử dụng Python 3.11 trở lên cùng các thư viện Windows và xử lý tiến trình; Server dựa trên FastAPI, Uvicorn và SQLite; Dashboard được xây dựng bằng các mẫu giao diện web. Dịch vụ lõi áp dụng chính sách tại máy đầu cuối, trong khi giao diện Tray chạy ở phiên đăng nhập người dùng để hiện thông báo và tương tác với trẻ. Phụ huynh truy cập Dashboard từ trình duyệt, bao gồm trình duyệt trên điện thoại cùng mạng hoặc truy cập máy chủ theo cấu hình triển khai.
+
+Hệ thống không hướng đến việc đọc tin nhắn, thư điện tử hay tài liệu; không ghi phím, chụp màn hình, ghi âm hoặc trích xuất đường dẫn URL đầy đủ. Mô hình quản lý dự kiến áp dụng trên thiết bị được sử dụng hợp pháp, có sự đồng ý của chủ thiết bị và phụ huynh/người giám hộ. Việc kiểm tra không được tiến hành trên trẻ em thật hoặc máy tính của bên thứ ba khi chưa có sự cho phép.
+
+\subsection{Các nguyên tắc thiết kế}
+Thiết kế được chi phối bởi ba ưu tiên. \textbf{Khả năng duy trì cục bộ:} Service sử dụng bản sao chính sách đã xác thực để tiếp tục đếm thời gian và xử lý giới hạn khi Server không phản hồi; sự kiện được đưa vào hàng đợi và đồng bộ sau. \textbf{Toàn vẹn chính sách:} chính sách mang phiên bản cùng chữ ký để Agent từ chối dữ liệu sai hoặc bị chỉnh sửa; thay đổi của phụ huynh có lịch sử kiểm toán. \textbf{Tối thiểu hóa dữ liệu:} báo cáo dựa trên siêu dữ liệu ứng dụng, tên miền, thời điểm và thời lượng thay vì nội dung riêng tư.
+
+Các ưu tiên này dẫn đến những đánh đổi kỹ thuật. Ví dụ, khi thiếu mạng, hệ thống có thể duy trì luật cũ nhưng chưa thể nhận luật mới; khi lọc theo DNS, kết nối đã thiết lập hoặc VPN của trình duyệt có thể đi ngoài điểm kiểm soát; khi dùng đồng hồ đơn điệu, hệ thống còn phải xử lý chính sách theo giờ thực và sự kiện khởi động lại máy. Phần sau mô tả các cơ chế giải quyết, giới hạn và bằng chứng đã thu thập.

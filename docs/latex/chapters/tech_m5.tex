@@ -1,0 +1,114 @@
+\section{M5 -- Khả năng chịu lỗi và phục hồi}
+\label{ch:m5}
+\subsection{Các loại sự cố phải tách biệt}
+Đề yêu cầu ba tình huống: mất kết nối mạng, Server ngừng hoạt động và tiến trình Agent bị kết thúc. Ba tình huống này không đồng nghĩa nhau. Khi mất mạng, Server có thể vẫn hoạt động nhưng thiết bị đầu cuối không còn đường truyền để lấy chính sách. Khi dừng Server, mạng Windows vẫn bình thường nhưng các API điều phối không phản hồi. Khi Agent bị kết thúc, chính cơ chế thực thi tại máy trẻ ngừng xử lý; thời gian phục hồi phụ thuộc Windows Service Control Manager (SCM), watchdog và khả năng tái tạo bộ đếm/tệp cache.
+
+Yêu cầu nghiệm thu không chỉ là ``hệ thống hoạt động lại''. Để đánh giá đúng cần ghi diễn biến tại mốc tạo lỗi, khả năng tiếp tục thực thi khi lỗi đang tồn tại, hành vi lưu hàng đợi, mốc phục hồi và trạng thái sau khi phục hồi. Nếu chính sách có thời hạn, báo cáo còn phải xác định cách xử lý khi mất kết nối lâu ngày: tiếp tục áp dụng bản cũ hay chuyển trạng thái khác theo nguyên tắc an toàn.
+
+\subsection{Trường hợp mất kết nối mạng}
+Hành vi mong đợi: mất kết nối mạng không làm ngừng thực thi chính sách cục bộ; mạng và các chức năng liên quan phục hồi khi kết nối lại.
+
+Phép thử ngắt kết nối Wi-Fi được tiến hành. Trong phép thử, Server HTTPS chạy trên cùng máy với Agent tại \code{127.0.0.1:8443}; Service và phiên lọc DNS cục bộ vẫn hoạt động. Công cụ giám sát \emph{chỉ đọc} theo dõi trạng thái adapter Wi-Fi, khả năng kết nối Internet, cổng Core và Server nội bộ, đồng thời thử phân giải một miền bị chặn qua DNS OGK. Người kiểm thử tắt rồi bật lại Wi-Fi qua giao diện Windows, không thay đổi cấu hình OGK.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kết quả đo M5 khi ngắt và khôi phục Wi-Fi}
+\label{tab:m5_wifi_recovery}
+\begin{tabularx}{\linewidth}{p{.52\linewidth}Y}
+\toprule
+\textbf{Chỉ tiêu quan sát} & \textbf{Kết quả}\\\midrule
+Khoảng mất kết nối mạng được bộ giám sát quan sát & 37,83 giây\\
+Cổng Core Agent còn đáp ứng khi mất Wi-Fi & 34/34 mẫu\\
+Server nội bộ còn đáp ứng khi mất Wi-Fi & 34/34 mẫu\\
+DNS OGK trả NXDOMAIN cho \code{www.chess.com} & 11/11 mẫu\\
+Wi-Fi và kết nối Internet được phát hiện phục hồi & Có\\
+Kết quả về duy trì chính sách cục bộ & \code{PASS}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Khoảng 37,83 giây là độ dài mất kết nối \emph{được quan sát từ việc lấy mẫu}, không phải thời gian do Windows đo chính xác từ lúc tắt đến lúc bật card mạng. Giá trị \code{0.00} giây ghi nhận cho khoảng từ bật Wi-Fi đến có Internet chỉ phản ánh hai trạng thái được phát hiện trong cùng vòng lấy mẫu; không được hiểu là kết nối được khôi phục tức thì.
+
+Kết quả chứng minh tính liên tục của cổng Core và quyết định chặn DNS khi đường Wi-Fi bị ngắt. Tuy nhiên, do Server và Agent liên lạc qua loopback trên cùng máy, phép thử không cắt được kết nối Agent--Server: Server nội bộ vẫn đáp ứng ở 34/34 mẫu. Việc đệm và gửi bù sự kiện được kiểm chứng riêng khi dừng Server (Bảng~\ref{tab:m5_replay}).
+
+\subsection{Trường hợp Server ngừng hoạt động}
+Hành vi mong đợi: Agent tiếp tục áp dụng chính sách đã lưu và nối lại heartbeat khi Server hoạt động.
+
+Phép đo thực tế được tiến hành với Agent và Server đang hoạt động. Server HTTPS tại \code{127.0.0.1:8443} được dừng có kiểm soát rồi khởi động lại; Windows Service/Agent và phiên lọc DNS cục bộ tiếp tục được giữ chạy. Một chương trình giám sát \emph{chỉ đọc} lấy mẫu phản hồi HTTPS và cổng Core \code{127.0.0.1:18743} theo chu kỳ xấp xỉ một giây, truy vấn DNS cho \code{www.chess.com} qua \code{127.0.0.1:53} mỗi ba vòng, đồng thời đọc trường \code{device.last_seen} trong SQLite ở chế độ read-only. Các khoảng thời gian được tính bằng đồng hồ đơn điệu của chương trình đo, nhằm tránh phụ thuộc việc điều chỉnh đồng hồ hệ thống.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kết quả thực nghiệm M5 khi Server ngừng và phục hồi}
+\label{tab:m5_server_recovery}
+\begin{tabularx}{\linewidth}{p{.47\linewidth}Y}
+\toprule
+\textbf{Chỉ tiêu quan sát} & \textbf{Kết quả}\\\midrule
+Khoảng Server không phản hồi được phát hiện & 37,19 giây\\
+Core Agent còn mở cổng nội bộ khi Server ngừng & 35/35 mẫu\\
+DNS proxy trả NXDOMAIN cho \code{www.chess.com} khi Server ngừng & 12/12 mẫu\\
+Khoảng từ khi quan sát Server hoạt động trở lại đến khi phát hiện heartbeat mới & 3,94 giây\\
+Kết quả tích hợp của kịch bản Server ngừng & \code{PASS}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Khi Server ngừng, Core vẫn đáp ứng và DNS tiếp tục trả NXDOMAIN. Sau khi Server hoạt động lại, heartbeat xuất hiện. Con số 37,19 giây là \emph{khoảng mất khả dụng quan sát bởi bộ giám sát}, không phải thời gian chính xác đến từng mili giây giữa các lệnh dừng/khởi động thủ công. Con số 3,94 giây là \emph{độ trễ phát hiện heartbeat sau khi Server sẵn sàng}, không phải độ trễ khởi động Server.
+
+Kết quả xác nhận khả năng giữ hoạt động của cổng Core, duy trì quyết định chặn DNS và nối lại heartbeat trong kịch bản mất Server. Riêng phép đo này không theo dõi trực tiếp độ chính xác bộ đếm quota hoặc số sự kiện được đệm và gửi bù; việc lưu và gửi bù được kiểm chứng trong phép thử độc lập tại Bảng~\ref{tab:m5_replay}.
+
+\subsection{Trường hợp Agent bị kết thúc}
+Hành vi mong đợi: SCM tự khởi động lại Service và khôi phục Core cùng bộ lọc DNS.
+
+Phép thử thực tế  sử dụng chương trình giám sát chỉ đọc, trong khi người kiểm thử kết thúc có kiểm soát tiến trình \code{OGKService.exe} đã xác minh thuộc riêng Service \code{OGKLab3}. Trước thao tác, Service ở trạng thái \code{RUNNING}, có PID hợp lệ; cổng Core \code{127.0.0.1:18743} đáp ứng, Server nội bộ hoạt động và truy vấn \code{www.chess.com} tới DNS OGK tại \code{127.0.0.1:53} nhận \code{NXDOMAIN}. Windows Service Control Manager (SCM) được cấu hình hành động \code{RESTART} với độ trì hoãn \code{5000 milliseconds}. Đây là độ trễ \emph{cấu hình}, không đồng nhất với thời gian hồi phục đo được.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Khôi phục Agent sau khi kết thúc tiến trình}
+\label{tab:m5_agent_recovery}
+\begin{tabularx}{\linewidth}{p{.51\linewidth}Y}
+\toprule
+\textbf{Chỉ tiêu quan sát} & \textbf{Kết quả}\\\midrule
+PID sau khi Service khởi động lại & Thay đổi\\
+Service bắt đầu chạy lại sau gián đoạn được phát hiện & 7,500 giây\\
+Cổng Core đáp ứng lại sau gián đoạn được phát hiện & 12,515 giây\\
+DNS OGK trả \code{NXDOMAIN} trở lại & 13,015 giây\\
+Server nội bộ còn hoạt động xuyên suốt phép đo & 222/222 mẫu\\
+Số mẫu liên tiếp xác nhận trạng thái ổn định sau phục hồi & 10 mẫu\\
+Kết quả khôi phục Service, Core và lọc DNS cục bộ & \code{PASS}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Khi Service ngừng, Core và DNS không đáp ứng. Service tự khởi động với PID mới, sau đó Core và DNS phục hồi. Kết quả có mười mẫu liên tiếp đạt đồng thời các điều kiện Service chạy, Server nội bộ đáp ứng, Core hoạt động và DNS chặn miền thử. Trong suốt phép đo, Server tại \code{127.0.0.1:8443} còn đáp ứng ở 222/222 lần thăm dò.
+
+Các khoảng 7,500; 12,515 và 13,015 giây được tính theo đồng hồ đơn điệu từ \emph{mốc gián đoạn đầu tiên quan sát được khi lấy mẫu}, không phải mốc chính xác mà Windows kết thúc tiến trình. Phép thử xác nhận Service tự khởi động và Core, DNS phục hồi.
+
+\subsection{Đồng bộ bù sự kiện khi Server ngừng hoạt động}
+Một phép thử đồng bộ được thực hiện nhằm kiểm chứng trực tiếp việc lưu và chuyển tiếp sự kiện khi mất kết nối Agent--Server. Server HTTPS cục bộ tại \code{127.0.0.1:8443} được dừng và khởi động lại thủ công; Windows Service, Core và DNS proxy vẫn hoạt động. Chương trình kiểm thử truy vấn \code{www.chess.com} 12 lần qua \code{127.0.0.1:53} trong thời gian Server không đáp ứng, đồng thời đọc hai cơ sở dữ liệu SQLite ở chế độ chỉ đọc: bảng \code{queue} trong \code{C:\ProgramData\OGK-Lab3\cache.db} phía Agent và bảng \code{event_log} trong \code{.lab\\server.sqlite3} phía Server. Mỗi sự kiện thử được truy vết bằng khóa riêng, loại \code{blocked_domain} và đối tượng \code{chess.com}; không đối chiếu bằng tổng số hàng đợi vì các sự kiện khác có thể được đồng bộ độc lập trong thời gian đo.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kết quả lưu và gửi bù sự kiện M5 khi Server bị dừng}
+\label{tab:m5_replay}
+\begin{tabularx}{\linewidth}{p{.58\linewidth}Y}
+\toprule
+\textbf{Chỉ tiêu quan sát} & \textbf{Kết quả}\\\midrule
+Khoảng Server không đáp ứng được quan sát & 32,047 giây\\
+Truy vấn miền thử bị chặn trong lúc Server không hoạt động & 12/12 (\code{NXDOMAIN})\\
+Sự kiện mới xuất hiện trong hàng đợi Agent khi Server ngừng & 12/12 khóa riêng\\
+Sự kiện cùng khóa và nội dung xuất hiện trên Server sau phục hồi & 12/12\\
+Khóa thử không còn trong hàng đợi Agent sau đồng bộ & 12/12\\
+Khóa trùng lặp trên Server / sai loại hoặc đối tượng & 0 / 0\\
+Độ trễ hoàn tất đồng bộ, tính từ lúc phát hiện Server hoạt động lại & 3,547 giây\\
+Khả năng kết nối Core trong toàn bộ quá trình thử & Có\\
+Kết quả lưu và gửi bù với lưu trữ chống trùng theo khóa & \code{PASS}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong phạm vi tập dữ liệu thử, kết quả xác nhận việc giữ sự kiện khi Server không đáp ứng, gửi bù sau khi phục hồi và không xuất hiện bản ghi trùng khóa trên Server. Mốc 32,047 giây và độ trễ 3,547 giây dựa trên đồng hồ đơn điệu của bộ giám sát; mốc Server hoạt động lại là lần phát hiện được bằng phép thăm dò, không phải thời điểm hoàn thành bắt tay mạng. Mỗi khóa thử có đúng một bản ghi trên Server; đây là kiểm tra chống trùng ở tầng lưu trữ.
+
+\subsection{Kết luận M5}
+Ba kịch bản bắt buộc đạt trong phép thử: khi mất Wi-Fi, Core và DNS tiếp tục hoạt động; khi Server ngừng, chính sách cục bộ được duy trì và heartbeat phục hồi sau 3,94 giây; khi Agent bị kết thúc, Service tự khởi động lại sau 7,500 giây, Core phục hồi sau 12,515 giây và DNS sau 13,015 giây. Phép thử ngoại tuyến xác nhận 12/12 sự kiện gửi bù, không có khóa trùng, hoàn tất sau 3,547 giây kể từ khi quan sát Server hoạt động lại.
+
+Trong lược đồ đã chuẩn hóa tại F3, khóa chống trùng được quản lý riêng trong \code{event_receipt}; cơ chế nhận lô và xác nhận đồng bộ được giữ nguyên.

@@ -1,0 +1,44 @@
+\section{M2 -- So sánh các phương án kiểm soát truy cập mạng}
+\label{ch:m2}
+\subsection{Tiêu chí so sánh}
+Đề bài yêu cầu đối chiếu bốn cách tiếp cận: chỉnh tệp \code{hosts}, DNS proxy cục bộ, HTTP(S) proxy và Windows Filtering Platform (WFP). Năm tiêu chí gồm độ chính xác, khả năng xử lý truy cập HTTPS, chi phí hiện thực, mức dễ bị vượt và tác động hiệu năng. Việc so sánh được giới hạn theo nhu cầu dự án trên Windows 10/11 và nguyên tắc thu thập dữ liệu tối thiểu.
+
+\begin{table}[htbp]\centering\scriptsize
+\caption{So sánh bốn phương án lọc theo năm tiêu chí bắt buộc}\label{tab:m2comp}
+\begin{tabularx}{\linewidth}{p{25mm}YYYY}\toprule
+\textbf{Tiêu chí} & \textbf{Tệp hosts} & \textbf{DNS proxy} & \textbf{HTTP(S) proxy} & \textbf{WFP}\\\midrule
+Độ chính xác & Theo tên máy cố định; khó linh hoạt với nhóm và miền con. & Theo tên miền và phân loại; chính sách tập trung. & Có thể xử lý hostname, một số thông tin URL tùy TLS. & Theo tiến trình, địa chỉ, giao thức và luồng kết nối.\\
+Xử lý HTTPS & Không đọc nội dung; chỉ chi phối phân giải. & Không đọc nội dung; chặn theo tên trước khi kết nối. & Muốn lọc đường dẫn HTTPS thường cần giải mã trung gian và cài CA. & Kiểm soát luồng mạng nhưng không thấy đường dẫn HTTPS khi không giải mã.\\
+Chi phí & Thấp nhưng khó mở rộng và đồng bộ. & Trung bình; cần resolver, cache, giám sát và tương thích mạng. & Cao; proxy, chứng chỉ, chính sách trình duyệt. & Cao; API/driver hệ thống, quyền cao, kiểm thử Windows.\\
+Khả năng bị vượt & Dùng DNS ngoài, IP trực tiếp. & DoH, DoT, VPN, DNS khác, IP trực tiếp. & Không dùng proxy, tunnel hoặc ứng dụng không hỗ trợ. & Khó vượt hơn ở cấp user, nhưng admin/boot ngoài vẫn có quyền.\\
+Ảnh hưởng hiệu năng & Gần như không đáng kể. & Thêm thời gian phân loại và chuyển tiếp DNS. & Mỗi HTTP(S) request có thể qua trung gian. & Tăng chi phí kiểm tra luồng/packet tùy quy tắc.\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\subsection{Tệp hosts}
+Phương án tệp \code{hosts} đơn giản, dễ kiểm tra bằng văn bản và có chi phí xử lý thấp. Tuy nhiên, bảng ánh xạ tĩnh khó hỗ trợ thay đổi nhóm chính sách thường xuyên, khó biểu diễn đầy đủ miền con động và bị vượt qua khi ứng dụng tự chọn resolver hoặc dùng IP trực tiếp. Ngoài ra, trên Windows, quyền sửa tệp \code{hosts} cần đặc quyền quản trị, tạo thêm rủi ro đồng bộ nếu một chính sách mới phải tác động đồng thời nhiều thiết bị.
+
+\subsection{DNS proxy cục bộ}
+DNS proxy cho phép tập trung logic so khớp tên miền, hỗ trợ danh sách phân loại, các ngoại lệ an toàn và SafeSearch mà không cần đọc nội dung HTTPS. Cách này phù hợp với yêu cầu minh bạch và tối thiểu dữ liệu của OpenGuard Kids. Đổi lại, Agent phải lắng nghe ổn định trên cổng 53, quản lý DNS của máy Windows và xử lý tình huống máy chủ DNS upstream chậm hoặc không phản hồi. Khi mạng bị lỗi hoặc Agent dừng, phải có quy trình khôi phục cấu hình DNS rõ ràng để tránh làm thiết bị mất kết nối.
+
+\subsection{HTTP(S) proxy và Windows Filtering Platform}
+HTTP proxy có thể điều khiển hành vi ở tầng yêu cầu, nhưng với HTTPS hiện đại, việc quan sát đường dẫn và nội dung thường đòi hỏi trung gian giải mã TLS, làm tăng yêu cầu quản lý chứng chỉ, tác động hiệu năng và nguy cơ xâm phạm riêng tư. WFP \cite{wfp} cho phép xây dựng quy tắc dựa trên địa chỉ, cổng, tiến trình hoặc luồng kết nối tại Windows. Đây là phương án phù hợp để kiểm soát các đường bypass ở lớp mạng, nhưng có chi phí kỹ thuật và kiểm thử cao hơn đáng kể so với DNS proxy.
+
+\subsection{Lý do lựa chọn cho đồ án}
+Nhóm lựa chọn DNS proxy cục bộ làm cơ chế mạng chính vì đặc tả đề bài trực tiếp yêu cầu \code{127.0.0.1:53}, dễ triển khai tập phân loại sáu nhóm và không buộc thu thập nội dung HTTPS. Bên cạnh đó, chặn ứng dụng theo tiến trình/SHA-256 tạo lớp kiểm soát bổ sung khi đường DNS không đủ để bảo vệ một ứng dụng hoặc chương trình cụ thể.
+
+Sự lựa chọn này chấp nhận giới hạn: lớp DNS không bảo đảm chặn khi truy vấn đi qua resolver khác hoặc VPN, và DNS proxy không có quyền kết thúc mọi phiên HTTPS đã kết nối. Biện pháp đối phó DoH/DNS thủ công theo đề được xếp mức khuyến nghị; Proxy HTTP(S) hoặc WFP thuộc phần điểm cộng. Proxy HTTP(S) được triển khai bổ sung, không thay thế DNS. Theo RFC 9110 \cite{http}, CONNECT thiết lập đường hầm; OGK không giải mã TLS và không quan sát đường dẫn HTTPS.
+
+\subsection{Tác động hiệu năng cần định lượng}
+Chi phí HTTP(S) proxy chưa được định lượng; các số liệu dưới đây chỉ áp dụng cho DNS proxy. Chi phí của DNS proxy được đo bằng độ trễ truy vấn trực tiếp và qua OGK với cùng tập tên miền và điều kiện mạng. Tại M4, p50 DNS trực tiếp đạt 1,738 ms so với 7,564 ms qua OGK; p95 tương ứng 6,014 và 23,596 ms. Các số liệu cho thấy chi phí ở lượt thử đã đo, nhưng độ trễ tuyệt đối còn phụ thuộc upstream, cache và cấu hình thiết bị. Không nên dùng bảng so sánh định tính để suy ra tốc độ trong mọi trường hợp mạng.
+
+\subsection{Kiểm chứng proxy HTTP(S) bổ sung}
+Proxy chạy trên Windows tại \code{127.0.0.1:18744}. Chính sách Dashboard chặn \code{example.org/games}; client curl chỉ định proxy trực tiếp, không tắt xác minh TLS. Bảng~\ref{tab:proxywin} trình bày đầu ra thực tế.
+\begin{table}[H]\centering\small\caption{Kết quả kiểm thử proxy trên Windows}\label{tab:proxywin}\begin{tabularx}{\linewidth}{YYl}\toprule
+\textbf{Yêu cầu} & \textbf{Phản hồi} & \textbf{Đánh giá}\\\midrule
+HTTP example.org/games & 403 Forbidden (OGK-Proxy) & Chặn\\
+HTTP example.org/ & 200 OK & Cho phép\\
+HTTPS example.org/ & CONNECT 200; HTTP 200 & Cho phép\\
+HTTPS www.chess.com/ & CONNECT 403 & Chặn\\\bottomrule\end{tabularx}\end{table}
+\begin{figure}[htbp]\centering\includegraphics[width=.93\linewidth]{assets/F2-Proxy-Policy.png}\caption{Cấu hình proxy HTTP(S) và luật đường dẫn trên Dashboard.}\end{figure}
+Cùng miền HTTP nhận hai quyết định khác nhau theo đường dẫn, xác nhận khả năng lọc bổ sung so với DNS. HTTPS chỉ được quyết định theo miền; client không cấu hình proxy vẫn có thể kết nối trực tiếp. Kết quả 4/4 trường hợp không phải phép đo thông lượng hay độ trễ proxy. WFP không được triển khai.

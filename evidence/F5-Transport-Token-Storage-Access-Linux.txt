@@ -1,0 +1,13 @@
+test_f53_tls_and_pin (test_f5_transport_access.SecurityAcceptance.test_f53_tls_and_pin) ... F5.3 TLS1.2=PASS TLS1.3=PASS TLS1.0/1.1=REJECTED correct_pin=PASS wrong_pin=REJECTED
+ok
+test_f54_tokens (test_f5_transport_access.SecurityAcceptance.test_f54_tokens) ... F5.4 access_TTL=900 refresh_TTL=2592000 hashed_credentials=3/3 wrong_device=401 expired_access=401 rotation=PASS old_tokens=401 revoked_access_refresh=401 wipe_receipt=PASS sibling=PASS expired_refresh=401
+ok
+test_f55_encryption (test_f5_transport_access.SecurityAcceptance.test_f55_encryption) ... F5.5 AES-GCM stored_fields=4/4 decrypt=4/4 altered_ciphertext_rejected=4/4 wrong_field_rejected=4/4 wrong_key_rejected=4/4 nonce_distinct=PASS env_key=PASS DPAPI=SOURCE_REVIEW_ONLY
+ok
+test_f56_ownership (test_f5_transport_access.SecurityAcceptance.test_f56_ownership) ... F5.6 cross_parent_rejected=18/18 child_role_rejected=3/3 admin_role_rejected=3/3 foreign_state_unchanged=PASS
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 13.523s
+
+OK

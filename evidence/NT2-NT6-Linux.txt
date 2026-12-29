@@ -1,0 +1,13 @@
+test_nt4_core_domain_reason (test_nt_acceptance.NTLocal.test_nt4_core_domain_reason) ... NT4_CORE_REASON=PASS; tray rendering not tested; NT2_QUEUE_REGISTERED_DOMAIN=PASS
+ok
+test_nt6_exemption_priority (test_nt_acceptance.NTLocal.test_nt6_exemption_priority) ... NT6_DOMAIN_EXEMPTIONS=42/42; OS emergency calling not tested
+ok
+test_nt2_metadata_validation (test_nt_acceptance.NTHttps.test_nt2_metadata_validation) ... NT2_INVALID_METADATA_REJECTED=6/6; ACCEPTED_METADATA=2/2
+ok
+test_nt3_appeal_audit (test_nt_acceptance.NTHttps.test_nt3_appeal_audit) ... NT3_APPEAL_DUPLICATE=0; SIGNED_POLICY_UPDATED=PASS; CHILD_FEEDBACK=PASS; F44_APPEAL_AUDIT=2/2
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 7.153s
+
+OK

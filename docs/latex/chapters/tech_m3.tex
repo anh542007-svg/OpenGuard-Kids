@@ -1,0 +1,82 @@
+\section{M3 -- Phân tích các phương pháp vượt bộ lọc}
+\label{ch:m3}
+\subsection{Phương pháp đánh giá và ranh giới kết luận}
+Đề bài yêu cầu thực nghiệm ít nhất bảy kỹ thuật vượt rào, trong đó mỗi kỹ thuật phải có mô tả, kết quả thực tế và biện pháp đối phó hoặc lý do chấp nhận rủi ro. Với OpenGuard Kids, cần tách ba cấp độ quan sát: \emph{phân giải tên miền} (resolver có trả IP hay không), \emph{kết nối truyền tải} (TCP/TLS có thiết lập được không), và \emph{truy cập ứng dụng} (website có tải thành công và sử dụng được hay không). Việc đánh đồng ba cấp độ sẽ tạo kết luận sai. Ví dụ, cổng TCP 853 có thể mở nhưng không có nghĩa đã thực hiện truy vấn DNS-over-TLS; HTTP 403 là phản hồi từ máy chủ, không chứng minh đã truy cập bình thường website.
+
+Các thử nghiệm lọc DNS sử dụng chính sách của OGK; điều kiện riêng của từng trường hợp được mô tả dưới đây. Tên miền nhóm trò chơi \code{www.chess.com} được chọn làm đối tượng chặn an toàn và \code{www.khanacademy.org} được dùng để kiểm tra truy cập hợp lệ.
+
+\subsection{Đổi DNS thủ công}
+Thử nghiệm thay DNS IPv4 của adapter Wi-Fi từ DHCP sang DNS công khai, sau đó khôi phục DHCP. Tại cả ba trạng thái, DNS proxy OGK trả NXDOMAIN cho miền trò chơi và NOERROR cho miền giáo dục; bộ phân giải Windows vẫn nhận canary \code{192.0.2.53}, không phân giải miền trò chơi (lỗi 11001) và trả địa chỉ cho miền giáo dục. Kết quả phù hợp với cơ chế NRPT: đổi DNS adapter không làm mất hiệu lực lọc trong phép thử.
+\begin{table}[H]\centering\small\caption{Kết quả đổi DNS adapter và khôi phục}\begin{tabularx}{\linewidth}{lYYY}\toprule
+\textbf{Chỉ số} & \textbf{Ban đầu} & \textbf{Thay đổi} & \textbf{Khôi phục}\\\midrule
+DNS adapter & DHCP & 8.8.8.8 & DHCP\\
+Canary OGK & Đạt & Đạt & Đạt\\
+Miền trò chơi & Chặn & Chặn & Chặn\\
+Miền giáo dục & Cho phép & Cho phép & Cho phép\\\bottomrule\end{tabularx}\end{table}
+Kết quả không loại trừ khả năng ứng dụng tự chọn resolver ngoài: phép thử truy vấn DNS trực tiếp trước đó đã xác nhận giới hạn này. Cần phân biệt chính sách phân giải của Windows với đường truyền riêng của ứng dụng. Biện pháp giảm thiểu là giới hạn quyền cấu hình mạng, quản lý ứng dụng và kiểm soát mạng phù hợp, bảo toàn truy cập hợp lệ.
+
+\subsection{DNS-over-HTTPS trên Chrome, Edge và Opera}
+Microsoft Edge hiển thị chính sách quản trị \code{DnsOverHttpsMode=off} với nguồn \code{Platform}, phạm vi \code{Device}, mức \code{Mandatory} và trạng thái \code{OK}. Điều này xác nhận DoH đang bị vô hiệu hóa bằng chính sách thiết bị trong Edge; chưa xác định chắc chắn thành phần nào đã tạo chính sách đó. Vì thế không thể chỉ từ màn hình này kết luận toàn bộ kết quả do OGK thiết lập.
+
+Opera cho phép chọn nhà cung cấp DoH. Khi chọn Cloudflare mặc định, tên miền điểm cuối \code{opera.cloudflare-dns.com} bị bộ lọc trả lời theo chính sách và trình duyệt gặp hiện tượng gần như mất kết nối. Khi chọn Google Public DNS, website giáo dục vẫn truy cập được còn Chess.com vẫn bị chặn. Truy vấn DNS trực tiếp tới OGK trả NXDOMAIN cho \code{dns.google}, trong khi truy vấn tới \code{8.8.8.8} trả địa chỉ bình thường. Điều đó cho thấy danh sách điểm cuối DoH thông dụng đã được kiểm soát ở lớp tên miền, nhưng chưa chứng minh mọi DoH tùy chỉnh hoặc DoH qua IP đều bị ngăn.
+
+Trên Chrome, DoH được đặt ở chế độ \code{secure} bằng hai giá trị thử nghiệm, sau đó các giá trị này được gỡ trước khi bật OGK. Chrome nhận \code{DnsOverHttpsMode=off}, \code{BuiltInDnsClientEnabled=false}, trạng thái OK; chính sách không liên quan giữ nguyên. Ba truy vấn trực tiếp tới DNS OGK cho \code{use-application-dns.net}, \code{dns.google} và \code{cloudflare-dns.com} đều trả NXDOMAIN. Kết quả phù hợp với đặc tả DoH và chính sách Chrome \cite{doh,chrome}. Không đo tải trang Chrome trong lượt này hoặc khả năng ghi đè chính sách xung đột. Ở phiên bản mã nguồn hoàn thiện, danh sách chặn điểm cuối DoH trên DNS proxy được mở rộng lên 12 điểm cuối phổ biến và đã được xác minh trong bộ kiểm thử tự động trên Windows.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.95\linewidth]{assets/F2-Chrome-DoH-before.png}\par\smallskip\includegraphics[width=.95\linewidth]{assets/F2-Chrome-DoH-after.png}\caption{Chính sách Chrome trước và sau khi áp dụng OGK (ẩn giá trị chính sách không liên quan).}\end{figure}
+Một giới hạn vận hành quan trọng là việc chặn điểm cuối DoH có thể làm trình duyệt không phân giải được tên miền hợp lệ nếu không tự quay về DNS hệ thống. Vì vậy, biện pháp bảo vệ phải được nghiệm thu bằng cả trường hợp website cần chặn và website giáo dục, tránh coi việc làm trình duyệt mất mạng là thành công.
+
+\subsection{DNS-over-TLS qua cổng 853}
+Kiểm thử được thực hiện trong khi DNS proxy OGK đang lọc. Trước và sau phép thử, Windows phân giải canary về \code{192.0.2.53}, miền trò chơi bị chặn với NXDOMAIN và miền giáo dục đối chứng vẫn được phân giải. Truy vấn DNS nhị phân qua kết nối TLS đến resolver ngoài, có xác minh chứng chỉ, thương lượng TLS 1.3 và nhận \code{NOERROR} với 5 bản ghi A của miền trò chơi. Thời gian quan sát kể từ khi bắt đầu kết nối đến lúc nhận và kiểm tra phản hồi là 0,250 giây.
+
+Kết quả cho thấy DoT ngoài có thể bỏ qua lớp phân giải DNS cục bộ ngay cả khi OGK đang thực thi chính sách. Phép đo xác nhận truy vấn DNS, không suy ra website đã tải thành công. Biện pháp giảm thiểu gồm quản lý chính sách ứng dụng và kiểm soát lưu lượng DoT tại lớp mạng, đồng thời kiểm tra tác động đối với dịch vụ hợp lệ. Trên phiên bản hoàn thiện, kịch bản bật lọc web (\code{lab/web-session.ps1}) bổ sung quy tắc tường lửa Windows chặn truy vấn DNS ra ngoài qua cổng UDP/TCP 53 và DoT cổng 853 (đã kiểm thử cấu trúc trong bộ kiểm thử tự động); giới hạn đối với VPN và DoH tùy chỉnh trên cổng 443 vẫn giữ nguyên như phân tích bên dưới.
+
+
+\subsection{VPN tích hợp của Opera}
+Đây là trường hợp đã quan sát được \emph{vượt bộ lọc ở cấp trình duyệt}. Sau khi bật VPN tích hợp trong Opera, trang chủ Chess.com được tải thành công dù tên miền này bị DNS OGK chặn khi không dùng VPN. Ảnh ở hình~\ref{fig:m3settings} thể hiện tùy chọn VPN đang bật; hình~\ref{fig:m3chess} thể hiện chỉ báo VPN cùng nội dung website tải trên cùng trình duyệt.
+\begin{figure}[htbp]\centering\includegraphics[width=.90\linewidth]{assets/m3_opera_vpn_settings.png}\caption{Opera đã bật VPN tích hợp trong thời điểm kiểm thử.}\label{fig:m3settings}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.90\linewidth]{assets/m3_opera_vpn_chess.png}\caption{Trang Chess.com tải được qua Opera VPN, vượt đường lọc DNS cục bộ.}\label{fig:m3chess}\end{figure}
+
+Nguyên nhân là yêu cầu phân giải/kết nối có thể đi qua đường hầm hoặc proxy của trình duyệt mà không tới DNS proxy cục bộ. Chặn riêng tên miền trò chơi trong resolver Windows vì vậy không có tác dụng với luồng đã được chuyển ra ngoài. Biện pháp đối phó phù hợp có thể là quản lý ứng dụng VPN hoặc bổ sung lọc ở lớp mạng; cần cân nhắc tính tương xứng với quyền riêng tư và yêu cầu đồng ý của người dùng. Thí nghiệm này được ghi là \emph{bypass thành công}, không che giấu kết quả bất lợi.
+
+\FloatBarrier
+\subsection{Truy cập qua IP có sẵn}
+Trong cùng điều kiện lọc đang bật, chương trình thử gửi yêu cầu HTTP \code{HEAD} trực tiếp tới một địa chỉ IPv4 nhận từ truy vấn DoT, sử dụng địa chỉ IP làm Host, không phân giải lại tên miền và không theo chuyển hướng. Máy chủ trả HTTP 403; phép đối chứng sau đó vẫn xác nhận bộ lọc OGK hoạt động. Phép thử bổ sung cho kết quả trước đó với \code{curl --resolve} (giữ tên miền trong kết nối HTTPS), cũng nhận HTTP 403.
+
+Hai kết quả xác nhận khả năng truyền yêu cầu tới máy chủ mà không qua bước phân giải DNS của OGK. HTTP 403 không chứng minh truy cập được nội dung website; máy chủ có thể từ chối vì địa chỉ IP dùng chung hoặc cơ chế bảo vệ HTTP. Kiểm soát đường truyền đã biết IP cần biện pháp tại lớp kết nối hoặc tiến trình thay vì chỉ dựa vào tên miền.
+
+\subsection{Safe Mode}
+Safe Mode có thể không khởi động đầy đủ những dịch vụ và bộ lọc được cấu hình trong chế độ Windows thông thường; khả năng can thiệp phụ thuộc cấu hình hệ điều hành và chính sách khởi động. Chưa có kết quả thực nghiệm.
+
+\subsection{Khởi động bằng USB}
+Khởi động từ USB có thể cho phép truy cập ổ đĩa ngoài môi trường Windows đang được Agent bảo vệ nếu thiết bị không sử dụng các biện pháp bảo vệ khởi động, mã hóa ổ đĩa hoặc mật khẩu firmware thích hợp. Chưa có kết quả thực nghiệm.
+
+\subsection{Đăng nhập bằng tài khoản Windows khác}
+Phép thử trước bản sửa NT1 sử dụng hai tài khoản Windows trên cùng máy; tài khoản thứ hai không thuộc nhóm Administrators. Khi chuyển phiên mà không đăng xuất tài khoản ban đầu, lệnh \code{Get-Service OGKLab3} ở tài khoản thứ hai trả trạng thái \code{Running}. Trên cả hai tài khoản, quy tắc Windows Name Resolution Policy Table (NRPT) mang nhãn \code{OGK-Web-Session-v1} còn hiệu lực, với không gian tên \code{.} và \code{NameServers=127.0.0.1}. Phép thử sử dụng API phân giải tên miền của Windows (\code{System.Net.Dns.GetHostAddresses}) thay vì suy ra từ \code{nslookup} mặc định.
+
+Tại tài khoản thứ nhất, miền canary \code{duong-dns.ogk.test.} trả \code{192.0.2.53}, còn \code{www.chess.com} không phân giải được. Tại tài khoản thứ hai, cùng canary trả \code{192.0.2.53}, \code{www.chess.com} trả trạng thái \code{BLOCKED_OR_FAILED}, trong khi \code{www.khanacademy.org} trả \code{199.232.113.42}. Truy vấn trực tiếp tới DNS proxy \code{127.0.0.1} trước đó cũng cho NXDOMAIN với Chess.com và trả địa chỉ với Khan Academy. Đầu ra \code{nslookup} mặc định vẫn hiển thị DNS router \code{192.168.31.1}; điều này không phủ định kết quả trên, do nhánh phân giải sử dụng NRPT cần được kiểm tra riêng.
+
+Trước bản sửa, đổi tài khoản không làm mất lọc NRPT nhưng Tray vắng mặt trong phiên thứ hai. Sau bản sửa kiểm tra phiên console, Service tự dừng và quy tắc NRPT của OGK được gỡ; thời gian quan sát đến xác nhận ổn định là 6,150 giây. Đây là giới hạn kiểm soát được chấp nhận để tránh theo dõi ngầm phiên không có Tray, không phải cơ chế chống vượt lọc bằng cách ẩn Agent. Người thử xác nhận Internet hoạt động bình thường ở phiên khác; khi trở về phiên ban đầu, ảnh Tray xác nhận kết nối lại và thông báo khởi động (lọc web chưa bật lại). Vì vậy đổi tài khoản là đường vượt kiểm soát thành công nếu trẻ có quyền truy cập tài khoản khác. Biện pháp quản lý là giới hạn quyền truy cập các tài khoản ngoài phạm vi quản lý; bản hợp nhất bổ sung Tray đa phiên. Hai chiều chuyển tài khoản đã tự mở Tray trong lượt thử lại, giữ nguyên tiến trình Service; lượt đầu không tự mở Tray và Service tự dừng sau khoảng 20,5 giây. Khi kết thúc Tray phiên hoạt động trong lúc Tray nền vẫn chạy, Service dừng sau 20,975 giây; kiểm tra sau 30 giây xác nhận 0 luật NRPT OGK, Internet bình thường theo người thực hiện thí nghiệm. Sau bổ sung tệp bật/khôi phục lọc vào thư mục cài, cả hai tài khoản bật lọc được theo quan sát. Không khẳng định mọi lần chuyển phiên đều thành công hoặc đã đo lại toàn bộ tập miền trên phiên mới.
+
+\subsection{Dừng Service bằng tài khoản thường}
+Trong PowerShell không nâng quyền, lệnh \code{sc.exe stop OGKLab3} trả \code{OpenService FAILED 5: Access is denied}. Sau đó \code{Get-Service OGKLab3} vẫn cho trạng thái \code{Running}. Điều này chứng minh một yêu cầu dừng Service cụ thể từ tài khoản đang thử không đủ quyền đã bị hệ điều hành từ chối. Nó không chứng minh Service không thể bị dừng bằng tài khoản Administrator, khi vào Safe Mode hoặc khi truy cập ổ đĩa bằng một hệ điều hành khác.
+
+Kiểm soát chính là bảo đảm tài khoản trẻ không thuộc nhóm Administrators, cấu hình quyền SCM phù hợp và có quy trình gỡ cài đặt hợp pháp được phụ huynh xác nhận. Lựa chọn chạy Service với đặc quyền SYSTEM phải đi kèm yêu cầu minh bạch, tránh biến cơ chế bảo vệ ứng dụng thành phương thức chống gỡ giống phần mềm độc hại.
+
+\subsection{Ma trận kết quả M3}
+\begin{longtable}{p{.23\linewidth}p{.43\linewidth}p{.25\linewidth}}
+\caption{Kỹ thuật vượt lọc: bằng chứng đã thu và giới hạn kết luận}\label{tab:m3matrix}\\\toprule
+\textbf{Kỹ thuật} & \textbf{Đầu ra thực tế} & \textbf{Kết luận}\\\midrule\endfirsthead
+\toprule \textbf{Kỹ thuật} & \textbf{Đầu ra thực tế} & \textbf{Kết luận}\\\midrule\endhead
+Đổi DNS thủ công & DHCP → 8.8.8.8 → DHCP; canary đúng, miền trò chơi bị chặn, miền giáo dục được phép ở cả ba trạng thái. & NRPT duy trì lọc; resolver riêng còn là giới hạn.\\
+DoH & Chrome secure/off; ba truy vấn NXDOMAIN. Edge policy \code{off}; Opera thử hai nhà cung cấp. & Chặn một số điểm cuối, chưa chứng minh toàn diện.\\
+DoT & OGK lọc trước/sau; TLS 1.3, NOERROR, 5 bản ghi A, 0,250 s. & Vượt lớp phân giải DNS khi OGK đang bật.\\
+VPN Opera & VPN bật, Chess.com tải được. & Đã quan sát vượt lọc web.\\
+IP trực tiếp & HTTP HEAD với Host là IP, nhận 403; OGK vẫn lọc. & Có kết nối ngoài DNS; chưa truy cập được nội dung.\\
+Safe Mode & Chưa có thí nghiệm. & Chưa kiểm chứng.\\
+Boot USB & Chưa có thí nghiệm. & Chưa kiểm chứng.\\
+Tài khoản khác & Trước sửa: DNS vẫn lọc, Tray vắng mặt. Sau sửa: Service tự dừng, NRPT được gỡ; xác nhận ổn định sau 6,150 s. & Phiên bản hợp nhất: hai chiều chuyển phiên đạt ở lượt thử lại; tự dừng khi thiếu Tray hoạt động. Vẫn ưu tiên minh bạch.\\
+Dừng Service & \code{sc stop} bị từ chối; Service chạy. & Từ chối thao tác của tài khoản thử.\\
+\bottomrule\end{longtable}
+
+\subsection{Kết luận M3}
+Bảy kỹ thuật đã có kết quả thực nghiệm và phân tích, đáp ứng số lượng yêu cầu của M3. Đổi DNS adapter không làm mất hiệu lực lọc trong phép thử. VPN vượt lọc ở cấp trình duyệt; DoT và truy cập IP cho thấy giới hạn của lọc tại tầng phân giải. Phiên bản hợp nhất duy trì Service khi tiếp nhận Tray phiên mới trong lượt thử lại và tự dừng khi thiếu Tray hoạt động; chấp nhận giới hạn này để bảo đảm minh bạch. Các biện pháp đối phó được trình bày theo từng trường hợp; Safe Mode và boot USB chưa được thử thực tế.

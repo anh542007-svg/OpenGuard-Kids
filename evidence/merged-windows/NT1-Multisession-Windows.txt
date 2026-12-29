@@ -1,0 +1,6 @@
+Tổng hợp kết quả người thử cung cấp trong hội thoại; không phải log thu tự động.
+Lượt đầu chuyển phiên 5 sang 6: không xuất hiện Tray tự động, tác vụ trả 1; Service tự dừng sau khoảng 20,5 giây, có thông báo. Mở Tray thủ công sau khi khởi động Service, kết nối thành công. Nguyên nhân lượt đầu chưa xác định.
+Thử lại: kết thúc Tray nền; chuyển 6 sang 5 tự xuất hiện Tray PID 24804; Service PID 19880 giữ nguyên. Kết thúc Tray nền ở phiên 6, chuyển 5 sang 6 tự xuất hiện Tray PID 22564; Service PID 19880 giữ nguyên.
+Kết thúc Tray phiên đang hoạt động khi Tray nền còn chạy: Service dừng sau 20,9750817 giây, thông báo tự dừng. Trước khi kết thúc Tray: NRPT OGK-Web-Session-v1 Namespace {.}, NameServers 127.0.0.1. Sau 30 giây: Service Stopped, OGK_NRPT_RULES=0. Người thử xác nhận Internet hoạt động bình thường.
+DNS adapter không đổi: lọc dùng NRPT. Sau khi bổ sung thủ công 13-loc-web.cmd, 14-khoi-phuc-dns.cmd và lab/web-session.ps1 vào thư mục cài, người thử xác nhận bật lọc được từ cả hai tài khoản.
+Kết luận: đạt hai chiều chuyển phiên ở lần thử lại và cơ chế tự dừng/khôi phục DNS. Không khẳng định mọi lượt chuyển phiên đều thành công; tự động đóng gói ba tệp chưa thử cài sạch.

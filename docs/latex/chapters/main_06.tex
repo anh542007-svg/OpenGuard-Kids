@@ -1,0 +1,301 @@
+\section{Kết quả hiện thực và kiểm thử thực tế}
+\label{ch:results}
+Toàn bộ bộ kiểm thử tự động hợp nhất gồm 228 bài kiểm thử (36 tệp trong \code{tests/}) đã được chạy đầy đủ trực tiếp trên Windows và đạt \textbf{228/228 (\code{OK}, 0 lỗi, 0 thất bại, 0 bỏ qua)}; nhật ký đầy đủ lưu tại \code{tests/test-results.txt}. Các phép đo định lượng và thực nghiệm Windows theo từng nhóm F1--F5 sử dụng kết quả của phiên bản tương ứng; minh chứng thực nghiệm gốc được tổng hợp tại \code{evidence/} \cite{code}.
+
+\subsection{F1 -- Quản lý thời gian sử dụng và chính sách khóa}
+\subsubsection{Hạn mức theo ngày thường và cuối tuần}
+Hạn mức $3$ phút được kiểm thử trên bộ đếm khởi tạo bằng không, sử dụng hàm xử lý thực tế của Agent với bước thời gian $1$ giây. Hai cấu hình đổi chỗ hạn mức ngày thường và cuối tuần (3 và 4 phút) xác nhận quy tắc chọn hạn mức theo loại ngày. Phép thử trực tiếp trên Agent DEMO với hồ sơ mới đặt hạn mức tổng ngày 3 phút, lịch cho phép toàn bộ và không cộng giờ; bộ đếm tại mẫu đầu là 0,500 giây.
+\begin{table}[htbp]\centering\small
+\caption{Kết quả kiểm thử hạn mức ba phút}\label{tab:f1_three_minutes}
+\begin{tabularx}{\linewidth}{Yrrr}\toprule
+\textbf{Kịch bản} & \textbf{Hết quota (s)} & \textbf{Ân hạn (s)} & \textbf{Hạn chế (s)}\\\midrule
+Logic Agent: ngày thường & 180 & 60 & 240\\
+Logic Agent: cuối tuần & 180 & 60 & 240\\
+Agent DEMO: hạn mức 3 phút & 182,047 & 60,297 & 242,344\\\bottomrule
+\end{tabularx}\end{table}
+Thời điểm đo tính từ mẫu đầu; bộ đếm đạt 180,468 giây khi hết quota và 240,687 giây khi kích hoạt hạn chế. Tổng cộng 1.104 mẫu, khoảng cách tối đa 0,406 giây. \textbf{Đạt tiêu chí hạn mức 3 phút và kích hoạt hạn chế đúng hạn.}
+\FloatBarrier
+
+\subsubsection{Lịch tuần với độ phân giải 30 phút}
+Trong phép thử lịch tuần, chính sách được thay đổi từ cho phép sang cấm khung giờ hiện tại, giữ nguyên hạn mức và các thiết lập khác. Bộ đo đối chiếu phiên bản chính sách cục bộ và trạng thái hạn chế của Agent bằng đồng hồ đơn điệu. Quota vẫn còn $720$ giây khi hạn chế được kích hoạt, xác nhận nguyên nhân khóa là lịch sử dụng. Người kiểm thử quan sát thấy máy bị khóa.
+
+\begin{table}[htbp]\centering\small
+\caption{Kết quả thực thi lịch sử dụng}\label{tab:f1_schedule}
+\begin{tabularx}{\linewidth}{Yr}\toprule
+\textbf{Chỉ số} & \textbf{Kết quả}\\\midrule
+Ma trận lịch & $7\times48$\\
+Quota còn lại khi hạn chế & 720 giây\\
+Từ mẫu đầu tiên có lịch cấm đến mẫu hạn chế & 0,266 giây\\
+Cận trên thời gian thực thi tại Agent theo phép lấy mẫu & 0,578 giây\\
+Ngưỡng yêu cầu & 5 giây\\\bottomrule
+\end{tabularx}\end{table}
+\FloatBarrier
+
+Kết quả đo đáp ứng yêu cầu thực thi khóa ngoài lịch trong 5 giây kể từ khi chính sách cấm có hiệu lực tại Agent. 
+
+\subsubsection{Đếm thời gian thực, loại trừ khóa phiên và idle}
+Trong phép đo 60 phút, bộ đếm Agent tăng đúng $3\,600$ giây và quota giảm $3\,600$ giây trong $3\,600{,}141$ giây đồng hồ đơn điệu của chương trình đo. Sai lệch tại mốc kết thúc là $-0{,}141$ giây; sai lệch tuyệt đối lớn nhất trong $1\,439$ mẫu là $0{,}891$ giây. Đồng hồ bấm giờ đối chứng ghi $3\,601{,}58$ giây. Kết quả đáp ứng ngưỡng yêu cầu $\pm30$ giây/giờ.
+
+\begin{table}[htbp]\centering\small
+\caption{Kết quả kiểm thử F1: thời lượng, idle và khóa màn hình}\label{tab:f1_60min}
+\begin{tabularx}{\linewidth}{Yl}\toprule
+\textbf{Chỉ số} & \textbf{Kết quả}\\\midrule
+Thời gian sử dụng Agent trong bài 60 phút & $3\,600$ giây\\
+Thời lượng theo đồng hồ đơn điệu & $3\,600{,}141$ giây\\
+Sai lệch cuối / sai lệch tối đa theo mẫu & $-0{,}141$ / $0{,}891$ giây\\
+Số đọc đồng hồ đối chứng & $3\,601{,}58$ giây\\
+Sai lệch Agent so với đối chứng & $-1{,}58$ giây\\
+Ngưỡng idle và thời gian giữ sau ngưỡng & $300$ / $76{,}53$ giây\\
+Quota bị trừ thêm sau ngưỡng idle & $0$ giây\\
+Thời gian khóa Windows được quan sát & $76{,}50$ giây\\
+Quota bị trừ khi khóa phiên & $0$ giây\\
+\textbf{Kết quả nghiệm thu} & \textbf{60 phút, idle, khóa: ĐẠT}\\\bottomrule
+\end{tabularx}\end{table}
+
+Trước ngưỡng idle, bộ đếm tăng $296$ giây; sau ngưỡng, \code{used_sec} và quota giữ lần lượt $12\,288$ và $3\,011$ giây. Khi khóa Windows bằng \code{Win+L}, hai chỉ số giữ ở $14\,929$ và $3\,070$ giây; sau mở khóa, bộ đếm tiếp tục tăng theo quan sát giao diện.
+
+\FloatBarrier
+
+\subsubsection{Cảnh báo 10/5/1 phút và ân hạn 60 giây}
+Giảm hạn mức còn lại để quan sát trực tiếp ba mốc cảnh báo $600$, $300$ và $60$ giây, thông báo cho trẻ lưu bài khi quota bằng không, và thời điểm bắt đầu hạn chế sử dụng. Bộ đo truy xuất trạng thái \code{remaining_sec}, \code{restricted} và các sự kiện ghi nhận tại Server; hình giao diện được lưu cùng bộ minh chứng.
+
+\begin{table}[H]\centering\small
+\caption{Kết quả nghiệm thu cảnh báo và ân hạn F1}\label{tab:f1_quota_warn_grace}
+\begin{tabularx}{\linewidth}{Yl}\toprule
+\textbf{Tiêu chí} & \textbf{Kết quả}\\\midrule
+Cảnh báo khi còn $600$ giây & Đạt\\
+Cảnh báo khi còn $300$ giây & Đạt\\
+Cảnh báo khi còn $60$ giây & Đạt\\
+Thông báo ân hạn cho trẻ lưu bài & Hiển thị khi quota bằng $0$\\
+Từ quota bằng $0$ đến khi hạn chế sử dụng & $60{,}359$ giây\\
+Sự kiện cảnh báo mới được lưu trên Server & $4$\\
+Sự kiện \code{locked} mới được lưu trên Server & $1$\\
+Lỗi đọc liên tiếp trạng thái Agent & $0$\\
+\textbf{Kết quả} & \textbf{ĐẠT}\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.73\linewidth]{assets/f1_warning_grace_four_stages.png}
+\caption{Giao diện OGK ở bốn thời điểm: còn 10 phút, 5 phút, 1 phút và khi bắt đầu ân hạn 60 giây. Ảnh trích từ các ảnh chụp thực tế, tập trung vào chỉ số và thông báo.}
+\label{fig:f1_warning_grace}
+\end{figure}
+
+Ba cảnh báo và thông báo lưu bài được quan sát trực tiếp (Hình~\ref{fig:f1_warning_grace}).
+\FloatBarrier
+
+\subsubsection{Chống chỉnh đồng hồ hệ thống}
+Phép nghiệm thu M6 ghi nhận bước chỉnh lùi $10\,806{,}7$ giây. Trong quá trình thử, thời gian đã sử dụng tăng từ 137 lên 220 giây, quota còn lại giảm từ 5\,262 xuống 5\,179 giây, không xuất hiện tăng quota. Agent duy trì hoạt động, phát hiện sai lệch thời gian, còn Server ghi thêm một sự kiện \code{clock_drift}. Giờ Windows đã được khôi phục sau thử nghiệm. Ngưỡng phát hiện trong mã nguồn là 120 giây. Kết quả đáp ứng phép thử chỉnh lùi ba giờ; phương pháp được trình bày trong phụ lục M6.
+
+\textbf{Ngân sách theo nhóm ứng dụng (nên có).} Trên Windows Service, đặt Notepad vào nhóm học tập không giới hạn riêng và Calculator vào nhóm trò chơi có hạn mức 60 giây/ngày; danh sách cho phép/chặn ứng dụng riêng để trống. Bộ đo đọc trạng thái Agent và tiến trình mỗi khoảng 0,9 giây. Nhóm học tập tăng 34,109 giây và giữ nguyên khi dùng Calculator. Calculator được nhận diện là \code{calculatorapp.exe}; mẫu đầu tiên không còn tiến trình ghi 61,015 giây (vượt hạn mức 1,015 giây). Hai lần mở lại đều bị chặn, bộ đếm cuối là 63,015 giây; Notepad tiếp tục tăng thêm 30,172 giây. Tray hiển thị lý do hết ngân sách (Hình~\ref{fig:f1_group_budget}). \textbf{ĐẠT} trong kịch bản thử; thời điểm chặn xác định theo mẫu. Phiên bản hợp nhất bổ sung nhóm SHA-256; kiểm thử logic nhóm theo hash đạt, chưa đo đầu-cuối riêng.
+\begin{figure}[H]\centering
+\includegraphics[width=.83\linewidth]{assets/f1_group_budget.png}
+\caption{Cấu hình ngân sách nhóm và thông báo Calculator hết hạn mức (ảnh trích).}\label{fig:f1_group_budget}
+\end{figure}
+\FloatBarrier
+
+\textbf{Thưởng giờ khi hoàn thành nhiệm vụ (có thì tốt).} Kiểm thử tích hợp HTTPS xác nhận giao nhiệm vụ, trẻ báo hoàn thành và phụ huynh duyệt; Agent nhận đúng 15 phút và ghi một sự kiện thưởng. Duyệt trước khi trẻ báo hoàn thành bị từ chối; gửi lặp không làm tăng thưởng lần hai.
+
+\FloatBarrier
+\subsection{F2 -- Chặn ứng dụng và lọc tên miền}
+\subsubsection{Danh sách cho phép/chặn theo tên và SHA-256}
+Kiểm thử đã ghi nhận việc chặn Notepad theo tên tiến trình. Để kiểm chứng nhận diện sau đổi tên, chương trình soạn thảo độc lập dùng cho thử nghiệm được đặt tên \code{notepad.exe}, sao chép thành \code{game.exe} và đối chiếu SHA-256. Hai tệp có cùng mã băm. Bản sao hoạt động bình thường trước khi áp dụng quy tắc chặn chỉ chứa tên \code{notepad.exe} cùng mã băm tương ứng; chính sách không chứa tên \code{game.exe}. Kết quả xác nhận cơ chế nhận diện theo nội dung tệp thực thi khi tên đã thay đổi. Notepad Microsoft Store không chạy độc lập sau khi sao chép do thiếu thư viện phụ thuộc; nên phép thử tệp độc lập chỉ chứng minh cơ chế SHA-256; tiêu chí nguyên văn Notepad thật chưa xác minh. Phiên bản hợp nhất tiếp tục gặp giới hạn thư viện khi chạy bản sao; không tính tự thoát là bị OGK chặn.
+
+\subsubsection{Kết thúc tiến trình và giải thích lý do chặn}
+Sau khi áp dụng chính sách, tiến trình \code{game.exe} kết thúc; chênh lệch giữa hai mốc quan sát quy tắc có hiệu lực và tiến trình kết thúc là 0,391 giây. Giao diện trẻ hiển thị lý do khớp SHA-256; thông báo chặn web nêu miền và nguồn luật phụ huynh (Hình~\ref{fig:f2_sha_reason}, NT4). Trên bản hợp nhất, Dashboard nhận 7 ứng dụng, gồm Notepad và Calculator. Tiền tố SHA-256 Notepad khớp với mã băm đo trực tiếp từ tệp đang chạy. Đã xác nhận thu thập, hiển thị danh mục; bổ sung ảnh Opera bị chặn theo SHA-256 trên phiên bản hợp nhất. (Minh chứng \code{evidence/merged-windows/}.)
+\begin{figure}[H]\centering
+\includegraphics[width=.48\linewidth]{assets/f2_sha256_reason.png}
+\par\smallskip
+\includegraphics[width=.72\linewidth]{assets/nt4_web_reason.png}
+\caption{Thông báo lý do chặn ứng dụng theo SHA-256 và chặn tên miền}\label{fig:f2_sha_reason}
+\end{figure}
+
+\subsubsection{DNS proxy cục bộ, tên miền và miền con}
+Ba chế độ lọc web được kiểm tra qua 12 tình huống. Truy vấn miền con \code{www.chess.com} qua DNS proxy trả NXDOMAIN. Tray hiển thị lý do chặn \code{www.example.org} theo luật của phụ huynh (Hình~\ref{fig:f2_sha_reason}); NT4 được xác nhận cho cả ứng dụng và web. DNS không ngắt ngay phiên HTTPS đã thiết lập. Trên bản hợp nhất, Opera bị chặn theo SHA-256 nhưng cửa sổ trợ giúp vẫn hoạt động khi khóa: Cổng giáo dục tải được (10.746 ký tự qua phép đọc trực tiếp). Trang 111 hết thời gian chờ 8 giây; bản vá thử thêm trang giới thiệu và hiển thị hướng dẫn ngoại tuyến có nguồn, kèm liên kết thử lại. Ảnh Windows xác nhận hướng dẫn ngoại tuyến; chưa xác nhận tải 111 trực tuyến. Kiểm thử miễn chặn đạt 42/42; Ctrl+Alt+Delete vẫn hoạt động. Cuộc gọi khẩn cấp của hệ điều hành chưa được kiểm chứng trực tiếp. Nguồn hướng dẫn 111: \cite{help}.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.52\linewidth]{assets/nt6_111_offline.png}\caption{Hướng dẫn trợ giúp 111 ngoại tuyến trong màn hình khóa.}\label{fig:nt6help}\end{figure}
+\begin{table}[htbp]\centering\small
+\caption{Kết quả kiểm thử tập tên miền trên Windows}\label{tab:main_dns}\begin{tabularx}{\linewidth}{lrrY}\toprule
+\textbf{Nhóm phép thử} & \textbf{Số mẫu} & \textbf{Đạt} & \textbf{Nhận xét}\\\midrule
+Miền yêu cầu bị chặn & 50 & 50 & Các truy vấn trong tập thử nhận quyết định chặn.\\
+Miền giáo dục yêu cầu được phép & 20 & 20 & Không có dương tính giả trong tập mẫu này.\\
+Đối chiếu kết quả phân loại & 70 & 70 & Không phát hiện bất đồng trong quy trình kiểm tra lưu trữ.\\
+Lỗi phân giải upstream & 70 & 0 lỗi & Không có lỗi upstream ghi nhận trong lượt thử.\\
+\bottomrule\end{tabularx}\end{table}
+
+\FloatBarrier
+\subsubsection{Phân loại tên miền theo sáu nhóm}
+Danh mục có 440 mục không trùng (230 công khai, 210 mô phỏng), vượt mức tối thiểu 200 mục. Chính sách mặc định cho trẻ 6--11 tuổi cho phép giáo dục (167), giải trí (66), chưa phân loại (38); chặn mạng xã hội (62), trò chơi (72), không phù hợp lứa tuổi (35). Kiểm thử logic đạt 6/6 nhóm.
+
+\subsubsection{Cưỡng chế SafeSearch}
+\code{nslookup} qua \code{127.0.0.1} và bộ phân giải Windows đều trả \code{216.239.38.120} cho \code{www.google.com}. Edge InPrivate hiển thị chế độ lọc SafeSearch được bật và khóa quyền thay đổi (minh chứng tại phụ lục M1). Kết quả đạt. Phiên bản hoàn thiện mở rộng thêm ánh xạ SafeSearch trên DNS proxy cho Bing và DuckDuckGo (đã kiểm chứng trong bộ 228 kiểm thử trên Windows).
+
+\textbf{Đối phó DNS-over-HTTPS (nên có).} Chrome được cấu hình DoH ở chế độ \code{secure} trước phép thử. Sau khi gỡ hai giá trị DoH thử nghiệm để tránh xung đột với chính sách có sẵn, OGK áp dụng \code{DnsOverHttpsMode=off} và \code{BuiltInDnsClientEnabled=false}; chính sách không liên quan được bảo toàn. Ba truy vấn tới \code{127.0.0.1} cho \code{use-application-dns.net}, \code{dns.google} và \code{cloudflare-dns.com} đều trả NXDOMAIN. Kết quả xác nhận chính sách trình duyệt và chặn điểm cuối đã biết; không chứng minh khả năng chặn mọi DoH tùy chỉnh hoặc tự ghi đè luật quản trị \cite{doh,chrome}. Minh chứng Chrome và lệnh DNS tại phụ lục M3.
+
+\textbf{Chặn đổi DNS thủ công (nên có).} Đạt trong phép thử đổi DNS adapter sang 8.8.8.8: NRPT duy trì chặn miền trò chơi và cho phép miền giáo dục. Giới hạn với resolver riêng được phân tích tại M3. Phiên bản hoàn thiện mở rộng danh sách chặn lên 12 điểm cuối DoH phổ biến và bổ sung luật tường lửa Windows trong \code{lab/web-session.ps1} chặn truy vấn DNS ra ngoài qua cổng UDP/TCP 53 và DoT cổng 853.
+
+\textbf{Proxy HTTP/HTTPS (có thì tốt).} Proxy tùy chọn lắng nghe tại \code{127.0.0.1:18744}. Luật \code{example.org/games} trả HTTP 403, trong khi đường dẫn gốc cùng miền trả 200. Với HTTPS, \code{example.org} nhận CONNECT 200 và phản hồi 200; \code{www.chess.com} nhận CONNECT 403. Cả bốn tình huống đạt trên Windows; 12/12 kiểm thử tự động proxy đạt. Phạm vi là lọc đường dẫn HTTP và tên miền HTTPS CONNECT theo RFC 9110 \cite{http}; không giải mã TLS, không lọc đường dẫn HTTPS, chỉ áp dụng với client sử dụng proxy. DNS vẫn là lớp chính; WFP không được triển khai.
+
+\FloatBarrier
+\subsection{F3 -- Sự kiện, báo cáo, lưu trữ và xóa dữ liệu}
+\subsubsection{Lược đồ sự kiện và nguyên tắc tối thiểu dữ liệu}
+Bảng \code{event_log} lưu đúng bảy trường theo đề: \code{ts}, \code{device_id}, \code{child_id}, \code{type}, \code{subject}, \code{duration_sec}, \code{policy_id}. Ràng buộc CHECK giới hạn loại sự kiện trong chín giá trị quy định. Khóa chống trùng được lưu riêng trong \code{event_receipt}; cảnh báo chỉnh đồng hồ được lưu trong \code{clock_warning}. Kiểm tra $15\,852$ sự kiện trước khi chuẩn hóa không phát hiện lỗi giá trị theo bộ kiểm tra; 49/49 khóa chờ đồng bộ thành công, không mất khóa. Đối chiếu xác nhận các sự kiện khóa do hết quota, khóa ngoài lịch và chặn ứng dụng đổi tên đều tồn tại.
+
+Kiểm thử chuyển đổi và hồi quy trên cơ sở dữ liệu mẫu đạt 5/5 trường hợp. Sau chuyển đổi trên Windows, bảng hoạt động chứa $17\,271$ bản ghi, đủ 9/9 loại; bảng biên nhận chứa $17\,274$ khóa và bảng cảnh báo giữ 3 bản ghi. Tại mẫu $54{,}66$ giây, Server ghi thêm 11 sự kiện hoạt động và 11 khóa tương ứng, nâng số sự kiện lên $17\,282$. Kiểm tra cấu trúc, tính toàn vẹn và đồng bộ trực tiếp đều đạt. Kiểm thử NT2 qua HTTPS từ chối 6/6 mẫu ngoài đặc tả (URL, đường dẫn tệp, tiêu đề, phím gõ, ảnh và mô tả trạng thái); hai mẫu hợp lệ được lưu đúng tên ứng dụng và miền đăng ký.
+
+\subsubsection{Dashboard báo cáo phụ huynh}
+Dashboard tổng hợp thời lượng, ứng dụng, tên miền, số lượt chặn và yêu cầu của trẻ. Hàm tổng hợp được đối chiếu với phép tính riêng từ sự kiện SQLite trên cùng ảnh chụp dữ liệu; cả bốn lượt kiểm tra (ngày/tuần, đầu/cuối phép thử) đều đạt. Giao diện thực tế hiển thị biểu đồ và bảng xếp hạng tương ứng.
+\begin{table}[H]\centering\small
+\caption{Đối chiếu báo cáo ngày và tuần với dữ liệu SQLite ở cuối phép thử}\label{tab:f3report}
+\begin{tabularx}{\linewidth}{Yrr}\toprule
+\textbf{Chỉ số} & \textbf{Ngày} & \textbf{Tuần}\\\midrule
+Thời lượng ứng dụng (giây) & 8.692 & 34.942\\
+Số lượt chặn & 2 & 638\\
+Số điểm biểu đồ & 24 & 7\\
+Số ứng dụng / tên miền trong mỗi bảng xếp hạng & 10 / 10 & 10 / 10\\
+Đối chiếu tổng hợp & Đạt & Đạt\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Màn hình báo cáo dành cho trẻ}
+Giao diện ``Hôm nay em đã dùng gì'' sử dụng cùng cơ chế tổng hợp với Dashboard, hiển thị biểu đồ thời lượng, tỷ trọng ứng dụng, tên miền và số lượt chặn bằng ngôn ngữ dễ hiểu. Trẻ gửi yêu cầu thêm 15 phút, Server lưu một yêu cầu và một sự kiện \code{unlock_request} tương ứng; phụ huynh chọn giữ luật hiện tại và trẻ nhận được phản hồi (Hình~\ref{fig:f3request}). Với báo chặn nhầm (NT3), kiểm thử HTTPS xác nhận yêu cầu lặp không tạo bản ghi trùng, phụ huynh duyệt miền, Agent nhận chính sách có chữ ký và trẻ nhận phản hồi.
+\begin{figure}[H]\centering\includegraphics[width=.79\linewidth]{assets/f3_request_response.png}\caption{Yêu cầu thêm giờ trên Dashboard và phản hồi trên giao diện trẻ.}\label{fig:f3request}\end{figure}
+
+\Needspace{6\baselineskip}
+\subsubsection{Lưu trữ 90 ngày và xóa toàn bộ dữ liệu}
+\textbf{Tự động dọn dữ liệu sau 90 ngày.}
+
+Kiểm thử trên cơ sở dữ liệu độc lập tạo hai bản ghi có tuổi 89 và 91 ngày cho mỗi bảng. Quy trình dọn khi khởi động và nhánh dọn theo lịch đều được kích hoạt. Trong cả bốn bảng, bản ghi 91 ngày tuổi bị xóa, còn bản ghi 89 ngày tuổi được giữ nguyên (Bảng~\ref{tab:f3_retention}).
+
+\begin{table}[H]\centering\small
+\caption{Kết quả dọn dữ liệu theo thời hạn 90 ngày khi Server khởi động}
+\label{tab:f3_retention}
+\begin{tabular}{lcccc}\toprule
+\textbf{Bảng dữ liệu} & \multicolumn{2}{c}{\textbf{91 ngày}} & \multicolumn{2}{c}{\textbf{89 ngày}}\\
+& Trước & Sau & Trước & Sau\\\midrule
+audit & 1 & 0 & 1 & 1\\
+event\_log & 1 & 0 & 1 & 1\\
+child\_request & 1 & 0 & 1 & 1\\
+family\_task & 1 & 0 & 1 & 1\\\bottomrule
+\end{tabular}
+\end{table}
+
+Cả bốn bảng đạt ở hai nhánh dọn khi khởi động và định kỳ; kiểm thử tăng tốc bộ hẹn giờ 3.600 giây.
+
+
+\FloatBarrier
+\textbf{Xóa dữ liệu trên Server.}
+
+Trên hồ sơ thử chưa ghép thiết bị, thao tác xóa qua Dashboard loại bỏ hồ sơ (1 $\to$ 0) và audit (2 $\to$ 0), giữ nguyên hồ sơ đối chứng. Các bảng thiết bị, ghép nối, sự kiện và nhiệm vụ vốn rỗng. Minh chứng đầy đủ được lưu cùng bộ kiểm thử.
+
+Để kiểm tra dữ liệu không rỗng, một kịch bản tích hợp khác sử dụng Server HTTPS thử nghiệm, tạo hồ sơ kèm thiết bị, sự kiện sử dụng, yêu cầu và nhiệm vụ; sau đó thực hiện thao tác xóa của phụ huynh qua API ứng dụng. Kết quả tại Bảng~\ref{tab:f3_nonempty} cho thấy các dữ liệu liên quan đều bị loại bỏ, hồ sơ khác không bị ảnh hưởng và Server tạo biên nhận yêu cầu xóa cache cho thiết bị.
+
+\begin{table}[H]\centering\small
+\caption{Kết quả xóa hồ sơ có dữ liệu thực tế trong cơ sở dữ liệu thử}
+\label{tab:f3_nonempty}
+\begin{tabularx}{\linewidth}{Yrr}\toprule
+\textbf{Đối tượng dữ liệu} & \textbf{Trước xóa} & \textbf{Sau xóa}\\\midrule
+Hồ sơ trẻ & 1 & 0\\
+Nhật ký kiểm toán & 3 & 0\\
+Thiết bị đã ghép & 1 & 0\\
+Sự kiện sử dụng & 2 & 0\\
+Yêu cầu của trẻ & 1 & 0\\
+Nhiệm vụ gia đình & 1 & 0\\
+Hồ sơ trẻ khác (đối chứng) & 1 & 1\\
+Yêu cầu xóa cache đang chờ & 0 & 1\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Kịch bản xóa dữ liệu không rỗng đạt; lượt kiểm thử Windows cùng bộ kiểm thử tích hợp liên quan ghi nhận \code{Ran 14 tests in 52.578s -- OK}. Biên nhận chờ được dành cho quy trình xóa Agent, không phải dữ liệu hoạt động còn sót lại của hồ sơ đã xóa.
+
+\FloatBarrier
+\textbf{Yêu cầu xóa cache Agent khi offline.}
+
+Một hồ sơ thử thứ hai được ghép với thiết bị. Kiểm tra trước xóa xác nhận thư mục Agent thử có \code{identity.bin}, \code{cache.db}, \code{tls.pem} và \code{tray.token}, đồng thời chứa một chính sách được cache và Server đã nhận heartbeat khởi tạo với phiên bản 1. Khi phụ huynh xóa hồ sơ trong lúc Agent thử không chạy liên tục, Dashboard hiển thị một thiết bị đang chờ xác nhận xóa bộ đệm.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.83\linewidth]{assets/f3_service_pending.png}\par\smallskip
+\includegraphics[width=.83\linewidth]{assets/f3_service_after.png}
+\caption{Phiên bản hợp nhất: còn một thiết bị chờ xóa bộ đệm khi ngoại tuyến (trên); không còn biên nhận chờ sau kết nối lại (dưới).}\label{fig:f3pending}\end{figure}
+
+Kiểm thử tích hợp xác nhận Agent nhận yêu cầu xóa sau khi kết nối lại, loại bỏ dữ liệu cục bộ và gửi biên nhận. Nghiệm thu trực tiếp qua Agent DEMO trên Windows tiếp tục kiểm chứng quy trình xóa hồ sơ có một thiết bị hoạt động và một thiết bị đã thu hồi.
+
+\begin{table}[H]\centering\small
+\caption{Kết quả xóa dữ liệu đầu-cuối trên Windows}\label{tab:f3wipe}
+\begin{tabularx}{\linewidth}{Yrr}\toprule
+\textbf{Đối tượng kiểm tra} & \textbf{Trước} & \textbf{Sau}\\\midrule
+Hồ sơ trẻ & 1 & 0\\
+Sự kiện hoạt động & 518 & 0\\
+Nhật ký kiểm toán & 8 & 0\\
+Thiết bị & 2 & 0\\
+Biên nhận sự kiện & 519 & 0\\
+Tệp cục bộ được theo dõi & 5 & 0\\
+Biên nhận xóa của thiết bị hoạt động & 0 & 0\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Agent tự dừng, xóa cache và định danh trong 2,016 giây. Với Agent ngoại tuyến, Server xóa 50 sự kiện, 51 khóa chống trùng và giữ một biên nhận chờ. Khi Agent chạy lại, số tệp cục bộ và biên nhận đều về 0 sau khoảng 4,109 giây kể từ mẫu quan sát Agent chạy lại (35,843 giây kể cả thời gian offline). Các hồ sơ khác giữ nguyên. \textbf{Đạt} hai kịch bản trực tuyến và ngoại tuyến trên Agent DEMO. Biên nhận của thiết bị cũ chưa kết nối lại vẫn được giữ đến khi xác nhận.
+
+\textbf{Nghiệm thu bổ sung trên Windows Service (bản hợp nhất).} Xóa trực tuyến: 797 sự kiện, 797 biên nhận sự kiện và 11 mục danh mục ứng dụng đều về 0; hồ sơ, thiết bị và liên kết audit trẻ về 0. Cache, định danh, token và marker xóa không còn; Service dừng. Với kịch bản ngoại tuyến, dừng Service trong khi Server cùng máy vẫn chạy, xóa hồ sơ rồi khởi động lại Service; không xóa tệp thủ công.
+\begin{table}[H]\centering\small
+\caption{Xóa ngoại tuyến trên Windows Service bản hợp nhất}
+\begin{tabularx}{\linewidth}{Yrrr}\toprule
+\textbf{Đối tượng} & \textbf{Trước} & \textbf{Đã xóa hồ sơ} & \textbf{Kết nối lại}\\\midrule
+Hồ sơ / thiết bị & 1/1 & 0/0 & 0/0\\
+Sự kiện / biên nhận sự kiện & 24/24 & 0/0 & 0/0\\
+Danh mục ứng dụng & 8 & 0 & 0\\
+Biên nhận chờ xóa & 0 & 1 & 0\\
+Cache, định danh, token & Có & Có & Không\\
+Service & Chạy & Dừng & Dừng\\\bottomrule
+\end{tabularx}\end{table}
+Hai kịch bản đạt. Kiểm tra thư mục dữ liệu chỉ còn DB chính và tệp SQLite WAL/SHM; không thấy backup theo bộ lọc tên. Đây là kiểm tra tồn dư, không phải thử trực tiếp quá trình dọn backup; kiểm thử tự động đã kiểm tra cơ chế dọn. Không kết luận xóa pháp y các byte trên đĩa.
+
+\FloatBarrier
+\subsubsection{Tài liệu quyền riêng tư PRIVACY.md}
+Tệp \code{docs/PRIVACY.md} trình bày bảng trường dữ liệu, mục đích, thời hạn lưu và quyền xem đối với sự kiện, tài khoản, thiết bị, nhật ký và cache; kèm bản giải thích dành cho trẻ. Tài liệu mô tả khóa chống trùng, cảnh báo đồng hồ, thời hạn 90 ngày và xóa cache khi thiết bị kết nối lại. Server dọn backup SQLite v7 và backup cũ; reset demo không sao lưu cache. Danh mục gợi ý ứng dụng lưu tối đa 90 ngày; kiểm thử tự động vòng đời và phép xóa Windows Service trên phiên bản hợp nhất đã xác nhận xóa danh mục. Bốn kiểm thử quản lý backup và xóa ngoại tuyến đạt trên Windows. Quyền xem giới hạn theo hồ sơ; trẻ được xem IP kiểm toán của đúng hồ sơ mình (Mục~\ref{ch:security}).
+
+\textbf{Xuất báo cáo tuần (nên có).} Đã xuất CSV tuần từ Dashboard: 7 ngày, 8 ứng dụng, tổng thời lượng theo ngày và theo ứng dụng đều 213 giây; 7 lượt chặn. CSV có cấu trúc DNS nhưng chưa có lượt hỏi trong mẫu. Ngoài xuất tệp CSV chuẩn UTF-8, Dashboard bổ sung nút In / Lưu báo cáo dạng PDF trực tiếp từ trình duyệt (đã kiểm chứng trong bộ kiểm thử giao diện).
+
+
+\textbf{Nhắc nghỉ mắt (có thì tốt).} Đã bật tùy chọn nhắc nghỉ mắt trên Windows; Tray hiển thị hướng dẫn nhìn xa khoảng 6 m trong 20 giây khi đã dùng 26/120 phút. Thông báo được xác nhận trực tiếp; chưa đo chính xác độ trễ nhắc.
+\begin{figure}[htbp]\centering\includegraphics[height=5.3cm]{assets/eye_rest_windows.png}\caption{Thông báo nhắc nghỉ mắt trên Windows.}\end{figure}
+
+\subsection{F4 -- Quản lý hồ sơ, thiết bị và đồng bộ chính sách}
+\textbf{Mô hình một phụ huynh, nhiều trẻ và thiết bị.} Kiểm thử tích hợp qua HTTPS với hai hồ sơ thử và ba thiết bị: đổi hạn mức hồ sơ thứ nhất từ 90 xuống 45 phút đưa đúng hai thiết bị lên phiên bản 2; thiết bị thuộc hồ sơ thứ hai giữ 90 phút và phiên bản 1. Lệnh khóa chỉ được cấp cho thiết bị được chọn. Dashboard trên điện thoại cùng mạng LAN truy cập Server qua HTTPS cổng 8444, hiển thị hồ sơ, thiết bị và nút điều khiển. Agent đang dừng trong phép thử này; kết quả không xác nhận thực thi lệnh qua LAN độc lập.
+\begin{figure}[htbp]\centering\includegraphics[height=6.0cm]{assets/lan_mobile_dashboard.png}\caption{Dashboard trên trình duyệt điện thoại cùng mạng LAN.}\end{figure}
+
+\textbf{Đồng bộ chính sách và lệnh khẩn.} Cả 30 mẫu đồng bộ Dashboard--Agent đều dưới 60 giây ($p_{95}=1\,130{,}666$~ms, lớn nhất 1,132 giây làm tròn lên). Với Windows Service, cận trên từ gửi HTTP đến quan sát trạng thái Agent là 1,313 giây cho cộng 15 phút và 0,953 giây cho khóa ngay (mỗi lệnh một lượt); cả hai dưới 5 giây. Quan sát giao diện xác nhận đồng hồ tăng và máy chuyển sang màn hình khóa.
+
+\textbf{Phiên bản và chữ ký chính sách.} Bộ xác minh Ed25519 của Agent từ chối 3/3 chính sách bị sửa nội dung, 3/3 chữ ký bị sửa một bit và chính sách hợp lệ nhưng dành cho thiết bị khác.
+
+\textbf{Nhật ký kiểm toán và quyền xem của trẻ.} Kiểm thử HTTPS xác nhận các trường người thực hiện, thời điểm, IP, giá trị trước/sau. Đổi quota 90 xuống 45 phút; lệnh khẩn 3/3, khiếu nại 2/2, tạm nghỉ 2/2, nhiệm vụ 3/3; không cộng giờ lặp. Tạo hồ sơ, cấp mã ghép, ghép/ngắt ghép và quản trị tài khoản có audit; mã hết hạn, bị thay thế và dùng lại bị từ chối 3/3. IP được mã hóa, trẻ xem nhật ký đúng hồ sơ (NT5), không xem audit tài khoản. Nhật ký xóa hồ sơ không giữ định danh trẻ; không ghi bí mật xác thực. Nhóm kiểm thử F4.4 và hồi quy đạt 9/9 trong 31,470 giây trên Windows.
+
+\textbf{Gỡ cài đặt hợp pháp (nên có).} Thử sai mật khẩu trả HTTP 401, Service vẫn chạy, cache và định danh còn nguyên. Với mật khẩu đúng, Server thu hồi thiết bị, Service và hai thư mục cài đặt/dữ liệu bị xóa, NRPT từ 1 về 0. Audit ghi yêu cầu gỡ và chuyển trạng thái sang ngắt ghép. Biên nhận cuối trên Server và khả năng truy cập Internet sau gỡ chưa được đối chiếu trực tiếp.
+\begin{figure}[htbp]\centering\includegraphics[width=.85\linewidth]{assets/uninstall_audit.png}\caption{Nhật ký yêu cầu gỡ và thu hồi thiết bị.}\end{figure}
+
+\textbf{Tạm nghỉ của phụ huynh (có thì tốt).} Kiểm thử HTTPS và logic Agent với đồng hồ giả lập xác nhận thời hạn 7.200 giây: tạm dừng luật khóa, DNS, chặn ứng dụng và giới hạn nhóm; các luật có hiệu lực trở lại tại mốc hết hạn. Tiếp tục thủ công và từ chối phiên bản chính sách cũ cũng đạt.
+
+\subsection{F5 -- Bảo mật và phân quyền}
+Phần thiết kế bảo mật và phân tích STRIDE được trình bày tại Mục~\ref{ch:security}.
+
+\textbf{Xác thực phụ huynh.} Kiểm thử HTTPS xác nhận scrypt ($N=2^{15}$, $r=8$, $p=1$), khóa sau năm lần nhập sai trong khoảng 900 giây và giới hạn 20 lượt/phút/IP (lượt 21 trả HTTP 429). Mật khẩu tối thiểu 10 ký tự; dùng Passlib scrypt, nâng cấp mã băm cũ sau xác thực thành công (kể cả TOTP). Kiểm thử 11/11 đạt; tài khoản hiện có đăng nhập thành công. Trang \code{/tai-khoan} bổ sung chức năng đổi mật khẩu trên web (yêu cầu mật khẩu cũ, bảo vệ CSRF và ghi nhật ký kiểm toán). \textbf{TOTP (điểm cộng):} Đã bật TOTP và sinh 6 mã khôi phục; thiếu/sai mã bị từ chối, mã TOTP mới đăng nhập được (người thực hiện thí nghiệm xác nhận). Việc dùng và tái sử dụng mã khôi phục chưa được xác nhận độc lập; bí mật xác thực không xuất hiện trong minh chứng.
+
+\textbf{Phiên làm việc.} Cookie có Secure, HttpOnly và SameSite=Lax; hạn phiên phía Server là 12 giờ. Phiên hết hạn và phiên đã đăng xuất đều bị từ chối (401). Kiểm thử CSRF sai trên 19 biểu mẫu đăng nhập, phụ huynh và trẻ đều trả 403.
+
+\Needspace{3\baselineskip}
+\textbf{Kênh truyền.} Kiểm thử HTTPS xác nhận TLS 1.2 và 1.3 kết nối thành công, TLS 1.0/1.1 bị từ chối; máy khách Agent nhận đúng chứng chỉ và từ chối pin SHA-256 không khớp.
+
+\textbf{Định danh thiết bị.} Access token có hạn 900 giây, refresh token 30 ngày. Kiểm thử xác nhận từ chối token hết hạn, token cũ sau cấp lại, refresh sai thiết bị và token đã thu hồi (HTTP 401); thiết bị đối chứng vẫn hoạt động.
+
+\textbf{Dữ liệu lưu trữ.} AES-GCM: 4/4 trường (biệt danh, IP kiểm toán, tiêu đề nhiệm vụ, bí mật TOTP) giải mã đúng; từ chối bản mã sửa, sai khóa hoặc sai ngữ cảnh (4/4 mỗi nhóm). Khóa từ biến môi trường; DPAPI Agent mã hóa và giải mã dữ liệu mẫu thành công trên Windows. Token và fingerprint được băm SHA-256.
+
+\textbf{Phân quyền.} Kiểm thử HTTPS với hai gia đình độc lập xác nhận 18/18 yêu cầu truy cập chéo, 3/3 yêu cầu ngoài quyền trẻ và 3/3 yêu cầu ngoài quyền admin bị từ chối; trạng thái đối chứng không đổi. Quyền sở hữu được kiểm tra tại truy vấn SQLite.
+
+\textbf{Đặc quyền cục bộ.} Service chạy dưới LocalSystem, đúng đường dẫn cài đặt. ACL: 7/7 đối tượng chỉ có ACE ghi của SYSTEM/Administrators; 51/51 yêu cầu quyền sửa đổi từ tài khoản thường bị từ chối. Phép thử dừng Service trước đó trả Access denied.
+
+\textbf{Mô hình mối đe dọa.} Bảng STRIDE ở Mục~\ref{ch:security} và \code{THREATMODEL.md} (17 kịch bản, checklist ASVS chọn lọc) đáp ứng yêu cầu phân tích, gồm trẻ tấn công và nguy cơ stalkerware.
+
+\textbf{Chống lạm dụng.} 19/19 kiểm thử watchdog và nhịp tim dự phòng đạt; ngưỡng mất nhịp tim là 20 giây, chờ khởi động 60 giây. Sau bản sửa kiểm tra phiên console, chuyển tài khoản làm Service tự dừng và gỡ quy tắc NRPT; thời gian quan sát đến xác nhận ổn định là 6,150 giây. Internet hoạt động bình thường theo xác nhận của người thực hiện thí nghiệm; Tray kết nối lại và hiện thông báo khởi động khi về phiên ban đầu. Lọc web chưa bật lại trong ảnh. Trên bản hợp nhất, hai chiều chuyển phiên đã tự mở Tray ở lượt thử lại, giữ nguyên tiến trình Service; lượt đầu không tự mở Tray, nguyên nhân chưa xác định. Khi mất Tray phiên hoạt động dù Tray nền còn chạy, Service tự dừng sau 20,975 giây; sau 30 giây còn 0 quy tắc NRPT của OGK, Internet hoạt động bình thường theo người thực hiện thí nghiệm (M3). Ở chế độ triển khai Windows Service (\code{OGKLab3}), nút dừng buổi thử trên giao diện khay được ẩn để tránh trẻ vô tình tắt giám sát; việc gỡ cài đặt hợp pháp thực hiện qua \code{3-GO-OGK.cmd} có xác thực mật khẩu phụ huynh.
+
+\FloatBarrier

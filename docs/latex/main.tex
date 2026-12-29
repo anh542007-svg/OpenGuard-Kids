@@ -1,0 +1,55 @@
+\documentclass[12pt,a4paper]{article}
+\newcommand{\coursename}{Đồ án môn học -- OpenGuard Kids}
+\newcommand{\reportname}{Báo cáo đồ án}
+\input{preamble}
+% Giữ mẫu HCMUS, tinh chỉnh khoảng cách để giới hạn 30 trang.
+\setlength{\parskip}{2.5pt}
+\renewcommand{\baselinestretch}{1.09}
+\begin{document}
+\ogkCover{BÁO CÁO ĐỒ ÁN}{Thiết kế, hiện thực và kiểm thử hệ thống}
+\pagenumbering{roman}
+\frontsection{TÓM TẮT}
+OpenGuard Kids là hệ thống hỗ trợ gia đình quản lý việc sử dụng máy tính của trẻ em trên Windows 10/11, được thiết kế theo nguyên tắc minh bạch thay vì giám sát bí mật. Hệ thống kết hợp hạn mức thời gian, lịch sử dụng hằng tuần, kiểm soát ứng dụng theo tên tệp thực thi và SHA-256, lọc tên miền qua DNS proxy cục bộ và proxy HTTP(S) tùy chọn, giao diện khay hệ thống dành cho trẻ và bảng điều khiển web dành cho phụ huynh. Kiến trúc phân tách dịch vụ Windows chịu trách nhiệm thực thi chính sách khỏi máy chủ FastAPI lưu hồ sơ, cấp chính sách có chữ ký, tiếp nhận sự kiện và cung cấp báo cáo. Báo cáo trình bày các yêu cầu F1--F5, quyết định thiết kế, cơ chế bảo mật và các kết quả kiểm thử hiện có. Các kết quả kiểm thử DNS, hiệu năng, thời gian sử dụng, xử lý sự cố và bảo vệ dữ liệu được trình bày cùng số liệu đo trên Windows. Phụ lục kỹ thuật trình bày sáu nội dung M1--M6. Bằng chứng thực nghiệm phân biệt kết quả kiểm thử tự động, đo Windows và giới hạn chưa được xác nhận. Bố cục theo mẫu HCMUS tham khảo \cite{mau}.
+
+\textbf{Từ khóa:} quản lý thời gian sử dụng; Windows Service; lọc DNS; kiểm soát ứng dụng; chính sách có chữ ký; bảo vệ dữ liệu trẻ em.
+\vspace{0.5cm}
+\begin{tcolorbox}[colback=OGKlight,colframe=OGKblue,title=\bfseries Thông tin sản phẩm nộp và liên kết Video Demo]
+\begin{itemize}
+  \item \textbf{Video demo thuyết trình (YouTube, có hình sinh viên):} \url{https://youtu.be/f8PfmceSnQg}
+  \item \textbf{Kho mã nguồn sạch (GitHub):} \url{https://github.com/anh542007-svg/OpenGuard-Kids}
+  \item \textbf{Báo cáo kỹ thuật mạng (M1--M6):} \code{docs/BaoCaoKyThuatMang.pdf}
+  \item \textbf{Nhật ký sử dụng AI:} \code{docs/AI_USAGE.pdf} (bản Markdown: \code{docs/AI_USAGE.md})
+  \item \textbf{Kết quả kiểm thử tự động trên Windows:} 228/228 bài kiểm thử đạt trên 36 tệp (\code{tests/test-results.txt})
+\end{itemize}
+\end{tcolorbox}
+
+\newpage
+\tableofcontents\newpage
+\pagenumbering{arabic}\setcounter{page}{1}
+\input{chapters/contribution}
+\input{chapters/main_01}
+\input{chapters/main_02}
+\input{chapters/main_03}
+\input{chapters/main_04}
+\input{chapters/main_05}
+\input{chapters/main_06}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\begin{thebibliography}{99}
+\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{de} Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. \emph{Đề đồ án: Xây dựng ứng dụng hỗ trợ quản lý việc sử dụng máy tính của trẻ em}. Tài liệu môn học, 12 trang.
+\bibitem{code} Nhóm OpenGuard Kids. \emph{Mã nguồn và minh chứng thực nghiệm}. Hồ sơ đồ án: agent, server, dashboard, tests, evidence và docs/latex/data.
+\bibitem{law} Văn phòng Quốc hội. \emph{Luật Trẻ em}. Văn bản hợp nhất 108/VBHN-VPQH, 2025. \url{https://vanban.chinhphu.vn/?docid=215227&pageid=27160}.
+\bibitem{data} Quốc hội. \emph{Luật Bảo vệ dữ liệu cá nhân}. 91/2025/QH15, hiệu lực 01/01/2026. \url{https://vanban.chinhphu.vn/?docid=214590&pageid=27160}.
+\bibitem{decree} Chính phủ. \emph{Quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân}. 356/2025/NĐ-CP. \url{https://vanban.chinhphu.vn/?docid=216387&pageid=27160}.
+\bibitem{doh} P. Hoffman và P. McManus. \emph{DNS Queries over HTTPS (DoH)}. RFC 8484, 2018. \url{https://www.rfc-editor.org/info/rfc8484/}.
+\bibitem{chrome} Google. \emph{Chrome Enterprise policies: DNS-over-HTTPS và DNS client}. Tài liệu quản trị trình duyệt. \url{https://support.google.com/chrome/a/answer/2657289}.
+\bibitem{http} R. Fielding, M. Nottingham và J. Reschke (biên tập). \emph{HTTP Semantics}. RFC 9110, 2022, mục 9.3.6. \url{https://www.rfc-editor.org/info/rfc9110/}.
+\bibitem{tls} E. Rescorla. \emph{The Transport Layer Security (TLS) Protocol Version 1.3}. RFC 8446, 2018. \url{https://www.rfc-editor.org/info/rfc8446/}.
+\bibitem{sign} S. Josefsson và I. Liusvaara. \emph{Edwards-Curve Digital Signature Algorithm (EdDSA)}. RFC 8032, 2017. \url{https://www.rfc-editor.org/info/rfc8032/}.
+\bibitem{scrypt} C. Percival và S. Josefsson. \emph{The scrypt Password-Based Key Derivation Function}. RFC 7914, 2016. \url{https://www.rfc-editor.org/info/rfc7914/}.
+\bibitem{totp} D. M’Raihi và cộng sự. \emph{TOTP: Time-Based One-Time Password Algorithm}. RFC 6238, 2011. \url{https://www.rfc-editor.org/info/rfc6238/}.
+\bibitem{asvs} OWASP Foundation. \emph{Application Security Verification Standard}. Phiên bản 5.0.0. \url{https://asvs.owasp.org/}.
+\bibitem{help} Tổng đài Quốc gia Bảo vệ Trẻ em. \emph{Giới thiệu Tổng đài 111}.  \url{https://tongdai111.vn/sites/gioi-thieu}.
+\bibitem{mau} Hoang-Quan Tran. \emph{HCMUS-report-template}. Mẫu báo cáo không chính thức. \url{https://www.overleaf.com/latex/templates/hcmus-report-template/zyrhmsxynwqs}.
+\end{thebibliography}
+\end{document}

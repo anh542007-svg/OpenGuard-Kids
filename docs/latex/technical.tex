@@ -1,0 +1,42 @@
+\documentclass[12pt,a4paper]{article}
+\newcommand{\coursename}{Đồ án môn học -- OpenGuard Kids}
+\newcommand{\reportname}{Báo cáo kỹ thuật mạng}
+\input{preamble}
+\setlength{\parskip}{4pt}\renewcommand{\baselinestretch}{1.16}
+\begin{document}
+\ogkCover{BÁO CÁO KỸ THUẬT MẠNG}{Phụ lục bắt buộc: M1--M6 về mạng và hệ thống}
+\pagenumbering{roman}
+\frontsection{TÓM TẮT KỸ THUẬT}
+Báo cáo này đánh giá các khía cạnh mạng và hệ thống của OpenGuard Kids theo sáu hạng mục kỹ thuật bắt buộc M1--M6. M1 trình bày đường đi của truy vấn DNS và phân tích gói tin thu bằng Wireshark. M2 so sánh bốn phương án lọc truy cập theo năm tiêu chí được quy định trong đề. M3 phân tích các cách vượt lớp lọc, làm rõ sự khác nhau giữa vượt phân giải tên miền, kết nối mạng thành công và truy cập được dịch vụ. M4 tổng hợp phép đo CPU, RAM, độ trễ DNS và đồng bộ chính sách trên Windows với tối thiểu 30 mẫu cho từng chỉ số. M5 đánh giá mức độ chịu lỗi khi mất mạng, dừng máy chủ hoặc gián đoạn Agent. M6 giải thích cơ chế dùng đồng hồ đơn điệu kết hợp thời gian máy chủ để hạn chế việc chỉnh đồng hồ hệ thống. Các phép đo M4--M6 thuộc môi trường thử nghiệm lịch sử. M2 và M3 bổ sung kết quả proxy HTTP(S), Chrome DoH và đa phiên Windows; không suy rộng các phép đo DNS sang proxy HTTP(S). Nguồn đặc tả và số liệu: \cite{de,code}; mẫu trình bày: \cite{mau}.
+\newpage
+\tableofcontents\newpage
+\pagenumbering{arabic}\setcounter{page}{1}
+\input{chapters/tech_m1}
+\input{chapters/tech_m2}
+\input{chapters/tech_m3}
+\input{chapters/tech_m4}
+\input{chapters/tech_m5}
+\input{chapters/tech_m6}
+\section{Tổng hợp kết quả M1--M6}
+\begin{table}[H]\centering\small\caption{Đánh giá theo các tiêu chí kỹ thuật của đề bài}\begin{tabularx}{\linewidth}{p{12mm}YY}\toprule
+\textbf{Mục} & \textbf{Kết quả} & \textbf{Đánh giá}\\\midrule
+M1 & Sơ đồ luồng gói tin và ảnh Wireshark & Đạt nội dung báo cáo.\\
+M2 & Bốn phương án, năm tiêu chí; lý do chọn DNS proxy & Đạt.\\
+M3 & Bảy kỹ thuật có thực nghiệm và phân tích biện pháp đối phó & Đạt yêu cầu M3; không đồng nghĩa ngăn mọi kỹ thuật.\\
+M4 & 30 mẫu mỗi phép đo CPU, RAM, DNS, chính sách & Đạt.\\
+M5 & Ba kịch bản chịu lỗi; gửi bù 12/12 sự kiện, không trùng & Đạt.\\
+M6 & Đồng hồ đơn điệu, đối chiếu Server, ngưỡng 120 giây và thử lùi ba giờ & Đạt.\\
+\bottomrule\end{tabularx}\end{table}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{0pt}
+\bibitem{de} Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. \emph{Đề đồ án: Xây dựng ứng dụng hỗ trợ quản lý việc sử dụng máy tính của trẻ em}. Tài liệu môn học, 12 trang.
+\bibitem{code} Nhóm OpenGuard Kids. \emph{Mã nguồn và minh chứng thực nghiệm}. Hồ sơ đồ án: agent, server, dashboard, tests, evidence và docs/latex/data.
+\bibitem{doh} P. Hoffman và P. McManus. \emph{DNS Queries over HTTPS (DoH)}. RFC 8484, 2018. \url{https://www.rfc-editor.org/info/rfc8484/}.
+\bibitem{chrome} Google. \emph{Chrome Enterprise policies: DNS-over-HTTPS và DNS client}. Tài liệu quản trị trình duyệt. \url{https://support.google.com/chrome/a/answer/2657289}.
+\bibitem{http} R. Fielding, M. Nottingham và J. Reschke (biên tập). \emph{HTTP Semantics}. RFC 9110, 2022, mục 9.3.6. \url{https://www.rfc-editor.org/info/rfc9110/}.
+\bibitem{wfp} Microsoft. \emph{About Windows Filtering Platform}. Microsoft Learn. \url{https://learn.microsoft.com/en-us/windows/win32/fwp/about-windows-filtering-platform}.
+\bibitem{mau} Hoang-Quan Tran. \emph{HCMUS-report-template}. Mẫu báo cáo không chính thức. \url{https://www.overleaf.com/latex/templates/hcmus-report-template/zyrhmsxynwqs}.
+\bibitem{dns} P. Mockapetris. \emph{Domain names -- concepts and facilities; Domain names -- implementation and specification}. RFC 1034 và RFC 1035, 1987. \url{https://www.rfc-editor.org/info/rfc1034/}; \url{https://www.rfc-editor.org/info/rfc1035/}.
+\end{thebibliography}
+\end{document}

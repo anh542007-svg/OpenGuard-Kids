@@ -1,0 +1,9 @@
+test_pause_expiry_and_audit (test_f4_bonus_pause_acceptance.BonusPause.test_pause_expiry_and_audit) ... F4_PAUSE_DURATION_SEC=7200; BEFORE_EXPIRY=TEMPORARY_ALLOW; AT_EXPIRY=BLOCK_AND_LOCK_RULE; APP_AND_GROUP_RULES_SUSPEND_RESUME=PASS; RESUME=PASS; STALE_VERSION=409; PAUSE_AUDIT=2/2; CHILD_AUDIT=PASS
+ok
+test_task_reward_once_and_audit (test_f4_bonus_pause_acceptance.BonusPause.test_task_reward_once_and_audit) ... F1_TASK_REWARD_MINUTES=15; PREMATURE_APPROVAL=409; DUPLICATE_REWARD=0; OVERRIDE_EVENTS=1; TASK_AUDIT=3/3; CHILD_FEEDBACK=PASS
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.187s
+
+OK

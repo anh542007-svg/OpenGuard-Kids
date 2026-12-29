@@ -1,0 +1,35 @@
+Proxy HTTP(S) — kiểm thử tại môi trường đóng gói (không phải Windows)
+test_connect_blocked_before_dial (test_http_proxy_bonus.ProxyTests.test_connect_blocked_before_dial) ... ok
+test_connect_tls_end_to_end (test_http_proxy_bonus.ProxyTests.test_connect_tls_end_to_end) ... ok
+test_domain_policy_and_protected_site (test_http_proxy_bonus.ProxyTests.test_domain_policy_and_protected_site) ... ok
+test_encoded_and_boundary (test_http_proxy_bonus.ProxyTests.test_encoded_and_boundary) ... ok
+test_http_path_block_and_allow_same_domain (test_http_proxy_bonus.ProxyTests.test_http_path_block_and_allow_same_domain) ... ok
+test_no_proxy_listener_on_other_interface (test_http_proxy_bonus.ProxyTests.test_no_proxy_listener_on_other_interface) ... ok
+test_parse_rule_validation (test_http_proxy_bonus.ProxyTests.test_parse_rule_validation) ... ok
+test_policy_changes_without_restart (test_http_proxy_bonus.ProxyTests.test_policy_changes_without_restart) ... ok
+test_policy_revokes_open_tunnel (test_http_proxy_bonus.ProxyTests.test_policy_revokes_open_tunnel) ... ok
+test_post_forwarding (test_http_proxy_bonus.ProxyTests.test_post_forwarding) ... ok
+test_reject_private_ip_and_invalid_port (test_http_proxy_bonus.ProxyTests.test_reject_private_ip_and_invalid_port) ... ok
+test_stop_closes_open_tunnel (test_http_proxy_bonus.ProxyTests.test_stop_closes_open_tunnel) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 7.635s
+
+OK
+
+Hồi quy NT6
+test_article_failure_does_not_substitute_online_content (test_nt6_help_recovery.HelpRecovery.test_article_failure_does_not_substitute_online_content) ... ok
+test_disallowed_url_not_fetched (test_nt6_help_recovery.HelpRecovery.test_disallowed_url_not_fetched) ... ok
+test_education_unchanged (test_nt6_help_recovery.HelpRecovery.test_education_unchanged) ... ok
+test_empty_page_fallback (test_nt6_help_recovery.HelpRecovery.test_empty_page_fallback) ... ok
+test_home_success_unchanged (test_nt6_help_recovery.HelpRecovery.test_home_success_unchanged) ... ok
+test_offline_explicit_with_retry_links (test_nt6_help_recovery.HelpRecovery.test_offline_explicit_with_retry_links) ... ok
+test_timeout_then_official_intro (test_nt6_help_recovery.HelpRecovery.test_timeout_then_official_intro) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+OK
+
+Python compile: OK
+Jinja parse: OK

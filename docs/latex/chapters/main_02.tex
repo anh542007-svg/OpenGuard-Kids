@@ -1,0 +1,38 @@
+\section{Phân tích yêu cầu và ràng buộc hệ thống}
+\label{ch:requirements}
+\subsection{Tác nhân và ranh giới tin cậy}
+Hệ thống gồm ba nhóm tác nhân: \textbf{phụ huynh} có quyền cấu hình và phê duyệt yêu cầu; \textbf{trẻ em} có quyền quan sát trạng thái, báo cáo và gửi yêu cầu nhưng không thể tự thay đổi quy tắc; \textbf{quản trị viên} chỉ thực hiện tác vụ vận hành và bảo trì được phân quyền. Ranh giới tin cậy tồn tại giữa phiên Windows của trẻ và dịch vụ có đặc quyền, giữa Agent và máy chủ, và giữa các hồ sơ gia đình được lưu trên cùng máy chủ. Do đó, kiểm tra phân quyền phải thực hiện tại API và truy vấn cơ sở dữ liệu thay vì chỉ ẩn các nút trên giao diện.
+
+\subsection{Nhóm yêu cầu chức năng F1--F5}
+\begin{table}[htbp]\centering\footnotesize
+\caption{Tóm tắt yêu cầu bắt buộc và ngưỡng nghiệm thu}\label{tab:chuan}\begin{tabularx}{\linewidth}{p{12mm}YY}\toprule
+\textbf{Mục} & \textbf{Chức năng bắt buộc} & \textbf{Ngưỡng hoặc minh chứng cần có}\\\midrule
+F1 & Hạn mức ngày thường/cuối tuần; lịch tuần 7$\times$48; đếm thời gian thực; cảnh báo và chống chỉnh giờ. & Khóa ngoài lịch trong 5 giây; sai số không quá $\pm30$ giây mỗi giờ; cảnh báo 10/5/1 phút; ân hạn 60 giây.\\
+F2 & Chặn ứng dụng theo tên/SHA-256; DNS proxy cục bộ, phân nhóm miền và SafeSearch. & Ít nhất 95\% trong 50 tên miền cần chặn; không chặn nhầm 20 tên miền giáo dục; tối thiểu 200 mục phân loại.\\
+F3 & Sự kiện tối thiểu, báo cáo phụ huynh/trẻ, lưu 90 ngày, xóa dữ liệu trên Server và Agent. & Đối chiếu lược đồ dữ liệu, chính sách lưu trữ và thử xóa có bằng chứng trước/sau.\\
+F4 & Hỗ trợ nhiều trẻ và thiết bị; đồng bộ chính sách/lệnh khẩn; chính sách có phiên bản/chữ ký; nhật ký kiểm toán. & Chính sách mới dưới 60 giây; lệnh khẩn dưới 5 giây; kiểm tra từ chối chính sách bị sửa đổi.\\
+F5 & Mật khẩu an toàn, phiên đăng nhập, TLS, token thiết bị, mã hóa, phân quyền, ACL và STRIDE. & Khóa 15 phút sau 5 lần sai; phiên 12 giờ; TLS 1.2+; tối thiểu 8 mối đe dọa STRIDE.\\
+\bottomrule\end{tabularx}\end{table}
+
+Ngoài các tiêu chí bắt buộc, đề khuyến nghị ngân sách theo nhóm ứng dụng, hạn chế các trình phân giải DNS mã hóa, xuất báo cáo, quy trình gỡ cài đặt hợp pháp và có thể bổ sung cơ chế thưởng thời gian, bộ lọc WFP hoặc nhắc nghỉ mắt. Những mục khuyến nghị và điểm cộng được đánh giá riêng với tiêu chí bắt buộc.
+
+\subsection{Sáu nguyên tắc minh bạch với trẻ}
+\begin{longtable}{p{13mm}p{0.79\linewidth}}
+\caption{Các nguyên tắc NT1--NT6 theo đặc tả đồ án}\\\toprule \textbf{Mã} & \textbf{Yêu cầu đối với sản phẩm}\\\midrule\endfirsthead
+\toprule \textbf{Mã} & \textbf{Yêu cầu đối với sản phẩm}\\\midrule\endhead
+NT1 & Tray luôn hiển thị, có thông báo khởi động và giải thích cho trẻ. Đã thử tự dừng và chuyển phiên trên phiên bản hợp nhất (F5.9); giới hạn lượt đầu trình bày tại kết quả.\\
+NT2 & Chỉ thu siêu dữ liệu ứng dụng/tên miền/thời lượng/thời điểm; không lưu URL đầy đủ, tiêu đề cửa sổ, nội dung gõ phím hay ảnh màn hình.\\
+NT3 & Trẻ có thể gửi yêu cầu xin thêm thời gian và báo chặn nhầm; phụ huynh nhận và phản hồi có lịch sử.\\
+NT4 & Mọi quyết định chặn phải có lý do và nguồn chính sách, không cố tình giả làm lỗi mạng.\\
+NT5 & Trẻ được tiếp cận báo cáo sử dụng và nhật ký thay đổi luật mà phụ huynh có thể xem.\\
+NT6 & Miễn chặn trường học, tổng đài 111 và dịch vụ cứu hộ; không cản gọi khẩn cấp của OS. Miễn chặn và trợ giúp lúc khóa đã thử; 111 có hướng dẫn ngoại tuyến khi timeout. Cuộc gọi khẩn cấp của hệ điều hành chưa được kiểm chứng trực tiếp.\\
+\bottomrule
+\end{longtable}
+
+Việc tuân thủ NT1--NT6 được kiểm tra ở cả lớp giao diện và lớp xử lý. Ví dụ, chỉ có nút ``Xin thêm giờ'' trên giao diện chưa đủ nếu không tồn tại hàng đợi yêu cầu, quyền phê duyệt của phụ huynh và thông báo kết quả cho trẻ. Tương tự, nguyên tắc tối thiểu dữ liệu phải được đối chiếu trực tiếp với các cột và loại sự kiện thực tế trên Server.
+
+\subsection{Yêu cầu phi chức năng và sản phẩm bàn giao}
+Đề yêu cầu nhóm chứng minh được vòng đời ghép thiết bị, heartbeat 60 giây, đồng bộ chính sách, lệnh WebSocket, hàng đợi ngoại tuyến và chiến lược xử lý chính sách quá hạn. Bên cạnh mã nguồn trong \code{agent/}, \code{server/}, \code{dashboard/} và \code{tests/}, hồ sơ nộp có báo cáo chính dài 20--30 trang, báo cáo kỹ thuật M1--M6, tài liệu \code{PRIVACY.md}, \code{THREATMODEL.md}, \code{AI_USAGE.md}, README hướng dẫn cài trong 15 phút và video demo thuyết trình dài 5--7 phút (đăng tải YouTube, đính kèm liên kết ở đầu báo cáo). Bộ kiểm thử phải có tối thiểu 15 bài unit test và 5 kịch bản tích hợp được minh chứng.
+
+\subsection{Quy ước đánh giá kết quả}
+Báo cáo sử dụng ba lớp căn cứ: (1) đặc tả trong đề đồ án, thể hiện hành vi \emph{phải có}; (2) mã nguồn hiện tại, thể hiện cơ chế \emph{đã lập trình}; (3) log kiểm thử tự động, ảnh và số đo Windows, thể hiện kết quả \emph{đã kiểm chứng} theo phạm vi từng phép thử. Trường hợp đã có code nhưng chưa có log phù hợp được ghi là ``có triển khai, chưa xác minh đầu-cuối''; trường hợp kết quả không đạt được ghi thẳng kết quả và rủi ro còn lại.

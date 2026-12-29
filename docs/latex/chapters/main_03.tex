@@ -1,0 +1,37 @@
+\section{Kiến trúc và hiện thực hệ thống}
+\label{ch:architecture}
+\subsection{Kiến trúc tổng thể}
+OpenGuard Kids được tổ chức theo mô hình client--server, trong đó Server điều phối chính sách và lưu dữ liệu, còn Agent quyết định thực thi ngay trên máy Windows của trẻ. Hình~\ref{fig:ogk-arch} trình bày các thành phần chính và mối liên hệ giữa chúng. Đường điều khiển chứa chính sách và lệnh khẩn; đường dữ liệu chứa heartbeat, sự kiện sử dụng và trạng thái thiết bị; đường tương tác trực tiếp của trẻ đi qua giao diện Tray.
+\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth]{assets/architecture.png}\caption{Sơ đồ các thành phần của OpenGuard Kids.}\label{fig:ogk-arch}\end{figure}
+
+Thành phần \code{agent/} chứa vòng lặp thực thi, bộ đếm thời gian, kiểm soát tiến trình, lọc DNS và cơ chế lưu hàng đợi. \code{server/} chứa API xác thực, ghép thiết bị, quản lý gia đình, chính sách, thống kê và nhật ký kiểm toán. \code{dashboard/} cung cấp giao diện phụ huynh và các trang báo cáo/thông tin dành cho trẻ. \code{tests/} chứa các phép thử đơn vị và kiểm tra tương tác của các module. Việc tách biệt này cho phép khảo sát độc lập cơ chế mạng và khả năng điều hành cục bộ.
+
+\subsection{Mô hình dịch vụ Windows và giao diện Tray}
+Service chạy với đặc quyền hệ thống để duy trì DNS proxy ở cổng 53 và áp dụng giới hạn ứng dụng; giao diện Tray chạy trong phiên đăng nhập thông thường để hiển thị thông báo và xử lý yêu cầu. Sự phân tách hạn chế việc giao diện đồ họa nắm trực tiếp các quyền quản trị hệ thống. Việc bảo đảm Tray hiện diện cũng là điều kiện chống lạm dụng: sản phẩm không được hoạt động dưới dạng công cụ giám sát ẩn.
+
+Tray đa phiên tiếp nhận phiên console mới hoặc Service tự dừng khi không có Tray. Bộ cài PyInstaller cung cấp \code{OGKAgent.exe}, \code{OGKService.exe} cùng trình khởi chạy đồ họa hợp nhất \code{launcher.py} (\code{OpenGuardKids.exe}, hỗ trợ tự quét LAN và kiểm thử nhanh); Server LAN dùng HTTPS cổng 8444. Chống chỉnh giờ dùng đồng hồ đơn điệu (M6).
+
+\subsection{Máy chủ, lưu trữ và Dashboard}
+Server sử dụng FastAPI/Uvicorn và SQLite để quản lý tài khoản phụ huynh, hồ sơ trẻ, thiết bị đã ghép, phiên bản chính sách, các yêu cầu chờ, sự kiện và nhật ký thay đổi. Các đối tượng được ràng buộc bằng định danh chủ sở hữu nhằm ngăn người dùng thuộc gia đình này xem hoặc sửa dữ liệu của gia đình khác. Dashboard truy vấn các dữ liệu tương ứng, chuyển yêu cầu cấu hình thành bản chính sách mới và thể hiện lịch sử kiểm toán cho phụ huynh lẫn trẻ.
+
+Một chính sách bao gồm hạn mức ngày thường, hạn mức cuối tuần, ma trận 7$\times$48 ô thời gian, miền và ứng dụng được phép/chặn, nhóm phân loại và tùy chọn lọc. Việc lưu phiên bản chính sách giúp Agent biết khi nào cần tải bản mới; chữ ký bảo vệ tính toàn vẹn của nội dung khi truyền hoặc lưu trong bộ đệm.
+
+\subsection{Vòng đời ghép thiết bị và đồng bộ}
+Quy trình ghép được bắt đầu từ Dashboard khi phụ huynh xác nhận quyền sử dụng và tạo mã ghép tám ký tự có hiệu lực 10 phút. Agent dùng mã đó gửi yêu cầu đăng ký kèm thông tin định danh thiết bị; Server cấp mã thiết bị và vật liệu xác thực phù hợp. Từ thời điểm ghép, heartbeat định kỳ mang phiên bản chính sách đang áp dụng, mức tiêu thụ và trạng thái; vòng đồng bộ chờ 55 giây khi online và 5 giây khi offline nhằm đáp ứng chu kỳ heartbeat 60 giây. Khi nhận thấy bản mới, Agent tải chính sách, xác minh chữ ký và chỉ sau đó mới cập nhật bộ thực thi cục bộ.
+
+Lệnh khẩn như khóa máy, mở khóa hoặc cộng 15 phút được truyền qua WebSocket bảo mật (WSS), thay vì đợi toàn bộ chu kỳ đồng bộ. Các thay đổi này cũng phải xuất hiện trong nhật ký kiểm toán. Khi mất mạng, Agent sử dụng chính sách đã xác thực gần nhất và xếp hàng sự kiện để gửi lại; phía Server cần chống chèn lặp sự kiện bằng khóa định danh ổn định. Agent gửi sự kiện theo lô tối đa 100 bản ghi và dùng khóa định danh chống trùng. Trong mã nguồn, hệ thống chọn fail-open sau hơn ba ngày mất đồng bộ hoặc khi không thể xác nhận tính liên tục của mốc thời gian sau khởi động: ngừng áp dụng giới hạn truy cập cũ, tránh khóa thiết bị vô thời hạn khi không có chính sách đáng tin cậy.
+
+\subsection{Quản lý thời gian sử dụng và giới hạn ứng dụng}
+Bộ đếm thời gian nhận khoảng thời gian trôi qua từ đồng hồ đơn điệu thay vì lấy hiệu trực tiếp giữa hai thời điểm hệ thống. Phần lịch tuần được đánh giá theo thời gian đã đồng bộ tương đối với Server, trong khi các khoảng tương tác được cộng dồn khi máy không ở trạng thái khóa và người dùng không vượt quá ngưỡng không hoạt động năm phút. Các mốc cảnh báo 10, 5, 1 phút cùng thời gian ân hạn 60 giây phục vụ việc lưu tài liệu đang làm việc trước khi khóa.
+
+Bộ kiểm soát tiến trình duyệt các ứng dụng đang chạy, kiểm tra tên tệp và mã băm SHA-256 khi chính sách yêu cầu. Cách kết hợp hai đặc trưng giúp phát hiện tệp bị đổi tên nhưng không đổi nội dung. Khi có vi phạm, hệ thống chấm dứt tiến trình và đưa ra lý do dễ hiểu. Kết quả kiểm thử tên tiến trình và tệp đổi tên được trình bày tại F2. Ngân sách nhóm tính ứng dụng foreground theo tên hoặc SHA-256; cả nhịp chính và dự phòng tìm CoreWindow hiển thị của ApplicationFrameHost. Khi hết hạn, Tray xét tiến trình thực, không chặn host. Dashboard nhận gợi ý tên/mã băm ứng dụng; \code{OriginalFilename} chỉ là dấu hiệu nghi đổi tên.
+
+\subsection{Lọc tên miền và hạ tầng phân loại}
+DNS proxy hoạt động trên \code{127.0.0.1:53}, kiểm tra tên miền truy vấn đối với luật miễn chặn, danh sách chặn/cho phép, phân loại nhóm và chính sách của trẻ. Tên miền được chuẩn hóa để có thể áp dụng quy tắc cho miền chính và miền con. Khi chặn, proxy trả phản hồi DNS thích hợp thay vì chuyển tiếp lên resolver bên ngoài; miền được phép sẽ đi qua trình phân giải upstream. Phần ánh xạ SafeSearch sửa bản ghi của một số công cụ tìm kiếm theo cấu hình đề bài.
+
+Danh mục hiện tại có 440 mục thuộc sáu nhóm, trong đó 230 mục đánh dấu công khai và 210 mục là \emph{lab-fixture} dùng cho kiểm thử an toàn. Đây là 440 mục phân loại, không phải bằng chứng đã kiểm tra tính hoạt động của 440 website công khai. DNS là điểm kiểm soát phân giải tên miền, vì vậy không thể chặn được mọi trường hợp truy cập bằng IP trực tiếp, DNS bên ngoài hoặc VPN khi các lưu lượng đó không đi qua resolver cục bộ. Các giới hạn này được phân tích tại M3. Proxy HTTP(S) tùy chọn lắng nghe loopback cổng 18744, dùng chính sách đã ký để lọc đường dẫn HTTP và tên miền CONNECT. TLS được truyền đầu cuối, không giải mã tại proxy \cite{http,tls}.
+
+\subsection{Bảo mật, quyền riêng tư và nhật ký}
+Các đường đăng nhập và thao tác cấu hình được đặt sau cơ chế phiên xác thực. Tài khoản phụ huynh dùng hàm băm mật khẩu có chi phí tính toán; chính sách gửi đến Agent mang chữ ký; nhận dạng thiết bị dùng token và thông tin ghép; dữ liệu được lưu trong SQLite và thư mục cấu hình Windows phải được bảo vệ bằng quyền truy cập tương ứng. Nhật ký chính sách ghi người thực hiện, thời điểm, địa chỉ IP và giá trị cũ/mới. Thiết kế thu thập siêu dữ liệu vận hành thay vì nội dung riêng tư, đồng thời cung cấp khả năng xóa dữ liệu theo yêu cầu phụ huynh.
+
+Các cơ chế bảo mật và kiểm thử được trình bày tại Mục 6 và phần F5.

@@ -1,0 +1,7 @@
+Tổng hợp từ đầu ra và hình ảnh người thử cung cấp; không phải log mới sinh.
+Opera bị chặn theo SHA-256; màn hình khóa và cửa sổ trợ giúp vẫn mở.
+read_page: tongdai111.vn TimeoutError (read timeout 8 s); moet.gov.vn PASS, CONTENT_LENGTH=10746.
+Cổng giáo dục hiển thị nội dung khi khóa (NT6-education.png).
+Sau bản vá: read_help_page trả hướng dẫn ngoại tuyến 473 ký tự.
+Sau build và cập nhật Agent, ảnh NT6-111-offline.png xác nhận hiển thị hướng dẫn ngoại tuyến 111 và hai liên kết thử tải lại.
+Không xác nhận tải 111 trực tuyến thành công; không thử gọi OS.

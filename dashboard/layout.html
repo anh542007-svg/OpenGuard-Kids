@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ {% block metadata %}{% endblock %}
+ <title>{% block title %}OGK · Đồng hành cùng con{% endblock %}</title>
+ <style>{% include "theme.css" %}{% include "workspace.css" %}{% if child is defined %}{% include "analytics.css" %}{% endif %}</style>
+</head>
+<body>
+{% from "icons.html" import glyph %}
+<a class="skip" href="#content">Đến nội dung chính</a>
+<div class="shell">
+<aside class="rail">
+ <div class="rail-brand">
+  <a class="wordmark" href="{{ '/child/report' if (kid is defined and kid) else '/' }}"><i class="bloom" aria-hidden="true"></i><span>OGK</span></a>
+  <p class="rail-caption">{% block area %}{{ 'Góc của em' if (kid is defined and kid) else 'Đồng hành cùng con' }}{% endblock %}</p>
+ </div>
+ <nav class="rail-nav" aria-label="Điều hướng chính">
+ {% if current is defined and current %}
+  <span class="nav-label">Điều hướng</span>
+  <a href="/" aria-current="page">{{ glyph('overview') }}<span>Thiết bị &amp; Quy tắc</span></a>
+  <a href="/tai-khoan">{{ glyph('security') }}<span>Bảo mật tài khoản</span></a>
+  {% if rows is defined %}
+  <span class="nav-label">Hồ sơ gia đình</span>
+  {% for cid, devs in rows|groupby('id') %}
+  <a href="#child-{{ cid }}">{{ glyph('child') }}<span>{{ devs[0].alias }}</span></a>
+  {% endfor %}
+  <a href="#new-profile" data-open-target="new-profile">{{ glyph('plus') }}<span>Thêm hồ sơ</span></a>
+  {% endif %}
+ {% elif account is defined and account %}
+  <span class="nav-label">Điều hướng</span>
+  <a href="/">{{ glyph('overview') }}<span>Thiết bị &amp; Quy tắc</span></a>
+  <a href="/tai-khoan" aria-current="page">{{ glyph('security') }}<span>Bảo mật tài khoản</span></a>
+ {% elif child is defined %}
+  {% if not kid %}
+  <span class="nav-label">Điều hướng</span>
+  <a href="/">{{ glyph('overview') }}<span>Thiết bị &amp; Quy tắc</span></a>
+  <a href="/tai-khoan">{{ glyph('security') }}<span>Bảo mật tài khoản</span></a>
+  {% endif %}
+  <span class="nav-label">{{ 'Góc của em' if kid else child.alias }}</span>
+  <a href="#content" aria-current="page">{{ glyph('report') }}<span>Báo cáo</span></a>
+  <a href="#requests">{{ glyph('mail') }}<span>Yêu cầu</span></a>
+  <a href="#tasks">{{ glyph('calendar') }}<span>Nhiệm vụ</span></a>
+  <a href="#changes">{{ glyph('history') }}<span>Nhật ký</span></a>
+ {% elif counts is defined %}
+  <span class="nav-label">Bảo trì</span>
+  <a href="/" aria-current="page">{{ glyph('device') }}<span>Trạng thái dịch vụ</span></a>
+ {% elif alias is defined %}
+  <span class="nav-label">Điều hướng</span>
+  <a href="/">{{ glyph('overview') }}<span>Thiết bị &amp; Quy tắc</span></a>
+  <a href="/tai-khoan">{{ glyph('security') }}<span>Bảo mật tài khoản</span></a>
+ {% endif %}
+ </nav>
+ <div class="rail-foot">{% block utility %}{% set _logout_csrf = current.csrf if (current is defined and current) else (csrf if (csrf is defined and not (kid is defined and kid)) else '') %}{% if _logout_csrf %}<form method="post" action="/auth/logout"><input type="hidden" name="csrf" value="{{ _logout_csrf }}"><button class="utility">{{ glyph('out') }}<span>Đăng xuất</span></button></form>{% endif %}{% endblock %}</div>
+</aside>
+<main class="workspace {% block width %}{% endblock %}" id="content" tabindex="-1">
+ {% block content %}{% endblock %}
+</main>
+</div>{% block scripts %}{% endblock %}</body></html>

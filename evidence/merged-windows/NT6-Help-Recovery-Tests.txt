@@ -1,0 +1,12 @@
+test_article_failure_does_not_substitute_online_content (test_nt6_help_recovery.HelpRecovery.test_article_failure_does_not_substitute_online_content) ... ok
+test_disallowed_url_not_fetched (test_nt6_help_recovery.HelpRecovery.test_disallowed_url_not_fetched) ... ok
+test_education_unchanged (test_nt6_help_recovery.HelpRecovery.test_education_unchanged) ... ok
+test_empty_page_fallback (test_nt6_help_recovery.HelpRecovery.test_empty_page_fallback) ... ok
+test_home_success_unchanged (test_nt6_help_recovery.HelpRecovery.test_home_success_unchanged) ... ok
+test_offline_explicit_with_retry_links (test_nt6_help_recovery.HelpRecovery.test_offline_explicit_with_retry_links) ... ok
+test_timeout_then_official_intro (test_nt6_help_recovery.HelpRecovery.test_timeout_then_official_intro) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+OK

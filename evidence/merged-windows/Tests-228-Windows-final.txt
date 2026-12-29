@@ -1,0 +1,265 @@
+test_cache_restart (test_agent3.AgentRules.test_cache_restart) ... ok
+test_clock_rollback (test_agent3.AgentRules.test_clock_rollback) ... ok
+test_dns_wire_response (test_agent3.AgentRules.test_dns_wire_response) ... ok
+test_domains (test_agent3.AgentRules.test_domains) ... ok
+test_idle_and_suspend (test_agent3.AgentRules.test_idle_and_suspend) ... ok
+test_immutable_exemption (test_agent3.AgentRules.test_immutable_exemption) ... ok
+test_quota_grace (test_agent3.AgentRules.test_quota_grace) ... ok
+test_schedule (test_agent3.AgentRules.test_schedule) ... ok
+test_suffix_boundary (test_agent3.AgentRules.test_suffix_boundary) ... ok
+test_udp_and_tcp (test_agent3.AgentRules.test_udp_and_tcp) ... ok
+test_warning (test_agent3.AgentRules.test_warning) ... ok
+test_enforce_apps_windir_group_renamed_group_multiproc_and_agent_exempt (test_app_control_rebuild.AgentGroupAndEnforcementTests.test_enforce_apps_windir_group_renamed_group_multiproc_and_agent_exempt) ... ok
+test_group_hash_counting_and_blocking (test_app_control_rebuild.AgentGroupAndEnforcementTests.test_group_hash_counting_and_blocking) ... ok
+test_real_uvicorn_html_form_empty_minutes_hashes_and_validation_error (test_app_control_rebuild.HttpAppControlIntegrationTests.test_real_uvicorn_html_form_empty_minutes_hashes_and_validation_error) ... ok
+test_agent_config_accepts_blank_group_minutes_and_hashes (test_app_control_rebuild.ServerAppControlTests.test_agent_config_accepts_blank_group_minutes_and_hashes) ... ok
+test_error_handlers_render_inline_css_html_and_json_api (test_app_control_rebuild.ServerAppControlTests.test_error_handlers_render_inline_css_html_and_json_api) ... ok
+test_events_accept_plus_paren_apps_and_overquota_plus15 (test_app_control_rebuild.ServerAppControlTests.test_events_accept_plus_paren_apps_and_overquota_plus15) ... ok
+test_rendered_panel_ui_and_js_syntax (test_app_control_rebuild.ServerAppControlTests.test_rendered_panel_ui_and_js_syntax) ... ok
+test_allowlist_does_not_enumerate_background (test_app_scan.AppScanTest.test_allowlist_does_not_enumerate_background) ... ok
+test_classic_window (test_app_scan.AppScanTest.test_classic_window) ... ok
+test_deny_only_explicit_names (test_app_scan.AppScanTest.test_deny_only_explicit_names) ... ok
+test_exhausted_group_scans_named_app_not_host (test_app_scan.AppScanTest.test_exhausted_group_scans_named_app_not_host) ... ok
+test_foreground_group_budget_end_to_end_logic (test_app_scan.AppScanTest.test_foreground_group_budget_end_to_end_logic) ... ok
+test_group_scan_and_explicit_denial_coexist (test_app_scan.AppScanTest.test_group_scan_and_explicit_denial_coexist) ... ok
+test_invalid_pids_not_in_candidate_set (test_app_scan.AppScanTest.test_invalid_pids_not_in_candidate_set) ... ok
+test_missing_window (test_app_scan.AppScanTest.test_missing_window) ... ok
+test_named_process_without_visible_window (test_app_scan.AppScanTest.test_named_process_without_visible_window) ... ok
+test_reject_invalid_pid (test_app_scan.AppScanTest.test_reject_invalid_pid) ... ok
+test_renamed_gui_process_still_candidate (test_app_scan.AppScanTest.test_renamed_gui_process_still_candidate) ... ok
+test_uwp_ambiguous_children_not_attributed (test_app_scan.AppScanTest.test_uwp_ambiguous_children_not_attributed) ... ok
+test_uwp_frame_resolves_actual_app (test_app_scan.AppScanTest.test_uwp_frame_resolves_actual_app) ... ok
+test_uwp_ignores_hidden_corewindow (test_app_scan.AppScanTest.test_uwp_ignores_hidden_corewindow) ... ok
+test_uwp_ignores_unrelated_child_class (test_app_scan.AppScanTest.test_uwp_ignores_unrelated_child_class) ... ok
+test_uwp_missing_child_not_attributed_to_host (test_app_scan.AppScanTest.test_uwp_missing_child_not_attributed_to_host) ... ok
+test_extract_original_filename_on_windows_notepad (test_device_apps.AppScanMetadataTests.test_extract_original_filename_on_windows_notepad) ... ok
+test_normalize_original_filename_and_rename_detection (test_device_apps.AppScanMetadataTests.test_normalize_original_filename_and_rename_detection) ... ok
+test_should_catalog_app_filters_shell_hosts (test_device_apps.AppScanMetadataTests.test_should_catalog_app_filters_shell_hosts) ... ok
+test_pulse_buffers_valid_apps_and_sync_clears_dirty (test_device_apps.RuntimeSeenAppsTests.test_pulse_buffers_valid_apps_and_sync_clears_dirty) ... ok
+test_device_apps_upsert_validation_dashboard_and_lifecycle (test_device_apps.ServerDeviceAppsTests.test_device_apps_upsert_validation_dashboard_and_lifecycle) ... ok
+test_change_password_invalidates_other_sessions_and_logs_audit (test_enhancements.EnhancementIntegrationTests.test_change_password_invalidates_other_sessions_and_logs_audit) ... ok
+test_report_has_pdf_print_button_and_css (test_enhancements.EnhancementIntegrationTests.test_report_has_pdf_print_button_and_css) ... ok
+test_expanded_safesearch_and_doh_endpoints (test_enhancements.EnhancementUnitTests.test_expanded_safesearch_and_doh_endpoints) ... ok
+test_manual_seed_script_populates_reports_idempotently (test_enhancements.EnhancementUnitTests.test_manual_seed_script_populates_reports_idempotently) ... ok
+test_service_mode_hides_stop_demo_button_on_rest_screen (test_enhancements.EnhancementUnitTests.test_service_mode_hides_stop_demo_button_on_rest_screen) ... ok
+test_web_session_firewall_and_syntax (test_enhancements.EnhancementUnitTests.test_web_session_firewall_and_syntax) ... ok
+test_erasure_cascades (test_f31_event_store.F31.test_erasure_cascades) ... ok
+test_invalid_type_transaction_rolls_back (test_f31_event_store.F31.test_invalid_type_transaction_rolls_back) ... ok
+test_migration_preserves_reports_and_warning (test_f31_event_store.F31.test_migration_preserves_reports_and_warning) ... ok
+test_replay_existing_and_new (test_f31_event_store.F31.test_replay_existing_and_new) ... ok
+test_retention (test_f31_event_store.F31.test_retention) ... ok
+test_absent_backup (test_f34_backup.LegacyBackupTests.test_absent_backup) ... ok
+test_invalid_backup_file_rejected (test_f34_backup.LegacyBackupTests.test_invalid_backup_file_rejected) ... ok
+test_only_obsolete_sqlite_files_removed (test_f34_backup.LegacyBackupTests.test_only_obsolete_sqlite_files_removed) ... ok
+test_end_to_end_local_retention_and_service_wipe_ack (test_f34_f35_retention_erase.EndToEndEraseAndWipeFlowTests.test_end_to_end_local_retention_and_service_wipe_ack) ... ok
+test_service_stops_cleanly_when_unpaired_or_wiped (test_f34_f35_retention_erase.RetentionBackupAndLocalWipeTests.test_service_stops_cleanly_when_unpaired_or_wiped) ... OGK SERVICE: Thiết bị chưa ghép hoặc đã xóa dữ liệu cục bộ; dừng dịch vụ an toàn.
+ok
+test_tray_closes_cleanly_when_local_wipe_removed_tokens (test_f34_f35_retention_erase.RetentionBackupAndLocalWipeTests.test_tray_closes_cleanly_when_local_wipe_removed_tokens) ... ok
+test_v7_upgrade_backup_purge_retention_and_erase (test_f34_f35_retention_erase.RetentionBackupAndLocalWipeTests.test_v7_upgrade_backup_purge_retention_and_erase) ... ok
+test_offline_delete_reconnect_and_retry_ack (test_f34_offline.OfflineErasure.test_offline_delete_reconnect_and_retry_ack) ... ok
+test_erasure_account_audit_and_mfa (test_f44_audit.AuditCoverage.test_erasure_account_audit_and_mfa) ... F44_ACCOUNT_AUDIT=PASS; ERASED_CHILD_LINKS=0; AUTH_SECRETS_LOG=0
+ok
+test_pair_expiry_replay_and_audit (test_f44_audit.AuditCoverage.test_pair_expiry_replay_and_audit) ... F44_PAIR_AUDIT=PASS; EXPIRED_REPLACED_REUSED=3/3 REJECTED; SECRET_LOG=0
+ok
+test_revoke_audit_and_child_scope (test_f44_audit.AuditCoverage.test_revoke_audit_and_child_scope) ... F44_REVOKE_AUDIT=PASS; DUPLICATE=0; CHILD_IP_SCOPE=PASS; SIBLING_ACTIVE=PASS
+ok
+test_security_audit_logs_and_child_ip_and_scope_isolation (test_f44_nt5_audit_permissions.F44NT5AuditAndPermissionTests.test_security_audit_logs_and_child_ip_and_scope_isolation) ... ok
+test_reset_password_writes_account_audit_with_encrypted_ip (test_f44_nt5_audit_permissions.ResetPasswordAuditUnitTests.test_reset_password_writes_account_audit_with_encrypted_ip) ... ok
+test_f41_f43_isolated_policies_and_tampering (test_f4_acceptance.F4Acceptance.test_f41_f43_isolated_policies_and_tampering) ... Đã đặt lại mật khẩu, mở khóa đăng nhập và tắt mã hai bước của tài khoản này.
+Mở https://192.168.102.67:8444 (nếu chạy 2-server-lan.cmd) hoặc https://127.0.0.1:8443 (nếu chạy 1-server.cmd) và đăng nhập bằng mật khẩu mới.
+F4.1 profiles=2 devices=3 scoped_updates=2/2 untouched_sibling=1/1; F4.3 tampered_content=3/3 tampered_signature=3/3 wrong_device=1/1; command_target=1/3
+ok
+test_f44_policy_command_audit_and_child_view (test_f4_acceptance.F4Acceptance.test_f44_policy_command_audit_and_child_view) ... F4.4 audit policy=90->45, emergency_commands=3/3 actual_agent_apply_ack, duplicate_grant=0; parent_and_child_view=PASS; IP scoped parent and child
+ok
+test_pause_expiry_and_audit (test_f4_bonus_pause_acceptance.BonusPause.test_pause_expiry_and_audit) ... F4_PAUSE_DURATION_SEC=7200; BEFORE_EXPIRY=TEMPORARY_ALLOW; AT_EXPIRY=BLOCK_AND_LOCK_RULE; APP_AND_GROUP_RULES_SUSPEND_RESUME=PASS; RESUME=PASS; STALE_VERSION=409; PAUSE_AUDIT=2/2; CHILD_AUDIT=PASS
+ok
+test_task_reward_once_and_audit (test_f4_bonus_pause_acceptance.BonusPause.test_task_reward_once_and_audit) ... F1_TASK_REWARD_MINUTES=15; PREMATURE_APPROVAL=409; DUPLICATE_REWARD=0; OVERRIDE_EVENTS=1; TASK_AUDIT=3/3; CHILD_FEEDBACK=PASS
+ok
+test_passlib_format_and_legacy_compatibility (test_f51_passlib.PasswordFormat.test_passlib_format_and_legacy_compatibility) ... F51_PASSLIB_FORMAT_AND_LEGACY=PASS
+ok
+test_upgrade_only_after_successful_login (test_f51_passlib.PasswordUpgrade.test_upgrade_only_after_successful_login) ... F51_LOGIN_MIGRATION=PASS; WRONG_PASSWORD_UNCHANGED=PASS; SECOND_LOGIN=PASS
+ok
+test_upgrade_requires_valid_second_factor (test_f51_passlib.PasswordUpgrade.test_upgrade_requires_valid_second_factor) ... F51_MFA_MIGRATION=PASS; INVALID_FACTOR_UNCHANGED=PASS; REAUTH_WRONG_PASSWORD_REJECTED=PASS
+ok
+test_f51_password_lock_and_ip_limit (test_f5_auth_acceptance.F5AuthAcceptance.test_f51_password_lock_and_ip_limit) ... F5.1 Passlib scrypt N=32768 r=8 p=1 verifier=PASS; five failures lock; correct password rejected; lock_seconds_about=900; IP request 21=429
+ok
+test_f52_session_and_form_csrf (test_f5_auth_acceptance.F5AuthAcceptance.test_f52_session_and_form_csrf) ... F5.2 Secure HttpOnly SameSite=Lax; session TTL=43200; invalid CSRF parent=16/16 child=2/2; logout replay=401; expired session=401
+ok
+test_f53_tls_and_pin (test_f5_transport_access.SecurityAcceptance.test_f53_tls_and_pin) ... F5.3 TLS1.2=PASS TLS1.3=PASS TLS1.0/1.1=REJECTED correct_pin=PASS wrong_pin=REJECTED
+ok
+test_f54_tokens (test_f5_transport_access.SecurityAcceptance.test_f54_tokens) ... F5.4 access_TTL=900 refresh_TTL=2592000 hashed_credentials=3/3 wrong_device=401 expired_access=401 rotation=PASS old_tokens=401 revoked_access_refresh=401 wipe_receipt=PASS sibling=PASS expired_refresh=401
+ok
+test_f55_encryption (test_f5_transport_access.SecurityAcceptance.test_f55_encryption) ... F5.5 AES-GCM stored_fields=4/4 decrypt=4/4 altered_ciphertext_rejected=4/4 wrong_field_rejected=4/4 wrong_key_rejected=4/4 nonce_distinct=PASS env_key=PASS DPAPI=SOURCE_REVIEW_ONLY
+ok
+test_f56_ownership (test_f5_transport_access.SecurityAcceptance.test_f56_ownership) ... F5.6 cross_parent_rejected=18/18 child_role_rejected=3/3 admin_role_rejected=3/3 foreign_state_unchanged=PASS
+ok
+test_authenticator_setup_and_single_use_recovery (test_final.FinalIntegration.test_authenticator_setup_and_single_use_recovery) ... ok
+test_device_revocation_leaves_sibling_and_history (test_final.FinalIntegration.test_device_revocation_leaves_sibling_and_history) ... ok
+test_family_task_grants_once_and_title_is_encrypted (test_final.FinalIntegration.test_family_task_grants_once_and_title_is_encrypted) ... ok
+test_removed_sample_route_and_empty_real_dashboard (test_final.FinalIntegration.test_removed_sample_route_and_empty_real_dashboard) ... ok
+test_signed_pause_groups_and_live_version (test_final.FinalIntegration.test_signed_pause_groups_and_live_version) ... ok
+test_dns_ptr_and_consecutive_tcp_frames (test_final.FinalRules.test_dns_ptr_and_consecutive_tcp_frames) ... ok
+test_full_hour_monotonic_and_idle (test_final.FinalRules.test_full_hour_monotonic_and_idle) ... ok
+test_local_day_and_heat_totals (test_final.FinalRules.test_local_day_and_heat_totals) ... ok
+test_pause_expires_while_manual_lock_remains (test_final.FinalRules.test_pause_expires_while_manual_lock_remains) ... ok
+test_reboot_and_clock_continuity (test_final.FinalRules.test_reboot_and_clock_continuity) ... ok
+test_reset_demo_does_not_create_activity_backup (test_final.FinalRules.test_reset_demo_does_not_create_activity_backup) ... ok
+test_ring_includes_remainder (test_final.FinalRules.test_ring_includes_remainder) ... ok
+test_school_canary_and_suffix (test_final.FinalRules.test_school_canary_and_suffix) ... ok
+test_totp_standard_and_reused_steps (test_final.FinalRules.test_totp_standard_and_reused_steps) ... ok
+test_two_group_budgets (test_final.FinalRules.test_two_group_budgets) ... ok
+test_backup_threshold_boundary (test_heartbeat_fallback.BackupTests.test_backup_threshold_boundary) ... ok
+test_backup_wakes_ui_when_tk_timer_is_stalled (test_heartbeat_fallback.BackupTests.test_backup_wakes_ui_when_tk_timer_is_stalled) ... ok
+test_gap_over_two_seconds_sends_backup (test_heartbeat_fallback.BackupTests.test_gap_over_two_seconds_sends_backup) ... ok
+test_gui_recovery_relinquishes_backup (test_heartbeat_fallback.BackupTests.test_gui_recovery_relinquishes_backup) ... ok
+test_missing_icon_never_keeps_core_alive (test_heartbeat_fallback.BackupTests.test_missing_icon_never_keeps_core_alive) ... ok
+test_no_icon_does_not_wake_tk_or_keep_core_alive (test_heartbeat_fallback.BackupTests.test_no_icon_does_not_wake_tk_or_keep_core_alive) ... ok
+test_simulated_missing_icon_stops_core_within_watchdog (test_heartbeat_fallback.BackupTests.test_simulated_missing_icon_stops_core_within_watchdog) ... ok
+test_simulated_sixty_second_tk_stall_keeps_core_running (test_heartbeat_fallback.BackupTests.test_simulated_sixty_second_tk_stall_keeps_core_running) ... ok
+test_stale_ui_without_icon_does_not_beat (test_heartbeat_fallback.BackupTests.test_stale_ui_without_icon_does_not_beat) ... ok
+test_ui_is_healthy_no_duplicate_heartbeat (test_heartbeat_fallback.BackupTests.test_ui_is_healthy_no_duplicate_heartbeat) ... ok
+test_wake_failure_must_not_prevent_heartbeat (test_heartbeat_fallback.BackupTests.test_wake_failure_must_not_prevent_heartbeat) ... ok
+test_wall_clock_not_part_of_liveness (test_heartbeat_fallback.BackupTests.test_wall_clock_not_part_of_liveness) ... ok
+test_worker_can_close_without_running (test_heartbeat_fallback.BackupTests.test_worker_can_close_without_running) ... ok
+test_connect_blocked_before_dial (test_http_proxy_bonus.ProxyTests.test_connect_blocked_before_dial) ... ok
+test_connect_tls_end_to_end (test_http_proxy_bonus.ProxyTests.test_connect_tls_end_to_end) ... ok
+test_domain_policy_and_protected_site (test_http_proxy_bonus.ProxyTests.test_domain_policy_and_protected_site) ... ok
+test_encoded_and_boundary (test_http_proxy_bonus.ProxyTests.test_encoded_and_boundary) ... ok
+test_http_path_block_and_allow_same_domain (test_http_proxy_bonus.ProxyTests.test_http_path_block_and_allow_same_domain) ... ok
+test_no_proxy_listener_on_other_interface (test_http_proxy_bonus.ProxyTests.test_no_proxy_listener_on_other_interface) ... ok
+test_parse_rule_validation (test_http_proxy_bonus.ProxyTests.test_parse_rule_validation) ... ok
+test_policy_changes_without_restart (test_http_proxy_bonus.ProxyTests.test_policy_changes_without_restart) ... ok
+test_policy_revokes_open_tunnel (test_http_proxy_bonus.ProxyTests.test_policy_revokes_open_tunnel) ... ok
+test_post_forwarding (test_http_proxy_bonus.ProxyTests.test_post_forwarding) ... ok
+test_reject_private_ip_and_invalid_port (test_http_proxy_bonus.ProxyTests.test_reject_private_ip_and_invalid_port) ... ok
+test_stop_closes_open_tunnel (test_http_proxy_bonus.ProxyTests.test_stop_closes_open_tunnel) ... ok
+test_cli_dns_test_runs_70_domain_probe_against_local_dns (test_launcher.LauncherUpgradeTests.test_cli_dns_test_runs_70_domain_probe_against_local_dns) ... ok
+test_cli_init_list_seed_and_reset_password_end_to_end (test_launcher.LauncherUpgradeTests.test_cli_init_list_seed_and_reset_password_end_to_end) ... ok
+test_default_data_directory_matches_web_session_step3 (test_launcher.LauncherUpgradeTests.test_default_data_directory_matches_web_session_step3) ... ok
+test_discovery_payload_validation_and_udp_roundtrip (test_launcher.LauncherUpgradeTests.test_discovery_payload_validation_and_udp_roundtrip) ... ok
+test_ensure_web_filter_scripts_preserves_exact_sha256_and_tray_fallback (test_launcher.LauncherUpgradeTests.test_ensure_web_filter_scripts_preserves_exact_sha256_and_tray_fallback) ... ok
+test_read_paired_identity_summary_and_spec_bundles_web_scripts (test_launcher.LauncherUpgradeTests.test_read_paired_identity_summary_and_spec_bundles_web_scripts) ... ok
+test_locked_help_keeps_navigation_in_help_site (test_lifecycle.Lifecycle.test_locked_help_keeps_navigation_in_help_site) ... ok
+test_rest_button_sends_request_without_opening_desktop (test_lifecycle.Lifecycle.test_rest_button_sends_request_without_opening_desktop) ... ok
+test_rollback_keeps_report_through_restart_and_restore (test_lifecycle.Lifecycle.test_rollback_keeps_report_through_restart_and_restore) ... ok
+test_scripts_parse_and_configure_users_scheduled_task_cleanly (test_multisession_nt1.MultiSessionInstallerScriptsTests.test_scripts_parse_and_configure_users_scheduled_task_cleanly) ... ok
+test_background_session_stop_tray_is_ignored_while_active_session_stops (test_multisession_nt1.RuntimeMultiSessionSwitchTests.test_background_session_stop_tray_is_ignored_while_active_session_stops) ... ok
+test_switch_user_suspends_enforcement_and_adopts_new_session_tray (test_multisession_nt1.RuntimeMultiSessionSwitchTests.test_switch_user_suspends_enforcement_and_adopts_new_session_tray) ... OGK CORE: Đổi phiên Windows (phiên hoạt động: 2); tạm dừng kiểm soát và chờ khay OGK hiển thị ở phiên này.
+ok
+test_is_active_session_tray_enforces_authoritative_pid_session (test_multisession_nt1.SessionHelpersTests.test_is_active_session_tray_enforces_authoritative_pid_session) ... ok
+test_notify_session_message_non_blocking_wts (test_multisession_nt1.SessionHelpersTests.test_notify_session_message_non_blocking_wts) ... ok
+test_session_tray_lost_boundaries (test_multisession_nt1.SessionHelpersTests.test_session_tray_lost_boundaries) ... ok
+test_notify_and_session_change_events (test_multisession_nt1.WinTrayNotificationAndSessionEventsTests.test_notify_and_session_change_events) ... ok
+test_article_failure_does_not_substitute_online_content (test_nt6_help_recovery.HelpRecovery.test_article_failure_does_not_substitute_online_content) ... ok
+test_disallowed_url_not_fetched (test_nt6_help_recovery.HelpRecovery.test_disallowed_url_not_fetched) ... ok
+test_education_unchanged (test_nt6_help_recovery.HelpRecovery.test_education_unchanged) ... ok
+test_empty_page_fallback (test_nt6_help_recovery.HelpRecovery.test_empty_page_fallback) ... ok
+test_home_success_unchanged (test_nt6_help_recovery.HelpRecovery.test_home_success_unchanged) ... ok
+test_offline_explicit_with_retry_links (test_nt6_help_recovery.HelpRecovery.test_offline_explicit_with_retry_links) ... ok
+test_timeout_then_official_intro (test_nt6_help_recovery.HelpRecovery.test_timeout_then_official_intro) ... ok
+test_nt2_metadata_validation (test_nt_acceptance.NTHttps.test_nt2_metadata_validation) ... NT2_INVALID_METADATA_REJECTED=6/6; ACCEPTED_METADATA=2/2
+ok
+test_nt3_appeal_audit (test_nt_acceptance.NTHttps.test_nt3_appeal_audit) ... NT3_APPEAL_DUPLICATE=0; SIGNED_POLICY_UPDATED=PASS; CHILD_FEEDBACK=PASS; F44_APPEAL_AUDIT=2/2
+ok
+test_nt4_core_domain_reason (test_nt_acceptance.NTLocal.test_nt4_core_domain_reason) ... NT4_CORE_REASON=PASS; tray rendering not tested; NT2_QUEUE_REGISTERED_DOMAIN=PASS
+ok
+test_nt6_exemption_priority (test_nt_acceptance.NTLocal.test_nt6_exemption_priority) ... NT6_DOMAIN_EXEMPTIONS=42/42; OS emergency calling not tested
+ok
+test_browsers_are_not_exempt_in_enforce_apps (test_phase1_fixes.Phase1FixTests.test_browsers_are_not_exempt_in_enforce_apps) ... ok
+test_exe_filename_allows_plus_and_parens_but_blocks_paths (test_phase1_fixes.Phase1FixTests.test_exe_filename_allows_plus_and_parens_but_blocks_paths) ... ok
+test_maintenance_authorize_only_runs_even_when_service_running (test_phase1_fixes.Phase1FixTests.test_maintenance_authorize_only_runs_even_when_service_running) ... ok
+test_panel_streaming_sha256_matches_hashlib (test_phase1_fixes.Phase1FixTests.test_panel_streaming_sha256_matches_hashlib) ... ok
+test_plus15_covers_over_quota_deficit_and_keeps_normal_behavior (test_phase1_fixes.Phase1FixTests.test_plus15_covers_over_quota_deficit_and_keeps_normal_behavior) ... ok
+test_tray_pulse_tolerates_transient_refresh_failures (test_phase1_fixes.Phase1FixTests.test_tray_pulse_tolerates_transient_refresh_failures) ... OGK TRAY: Tạm mất kết nối biểu tượng khay, đang thử khôi phục.
+ok
+test_uninstall_script_authenticates_before_stopping_service (test_phase1_fixes.Phase1FixTests.test_uninstall_script_authenticates_before_stopping_service) ... ok
+test_win_tray_refresh_readds_on_modify_failure (test_phase1_fixes.Phase1FixTests.test_win_tray_refresh_readds_on_modify_failure) ... ok
+test_app_root_source_and_frozen_layouts (test_portable_setup.PortableSetupTests.test_app_root_source_and_frozen_layouts) ... ok
+test_bug18_duplicate_guard_reenroll_and_tray_preflight_in_scripts (test_portable_setup.PortableSetupTests.test_bug18_duplicate_guard_reenroll_and_tray_preflight_in_scripts) ... ok
+test_bug19_reenroll_uses_source_cli_cwd_fallback_and_clean_exit (test_portable_setup.PortableSetupTests.test_bug19_reenroll_uses_source_cli_cwd_fallback_and_clean_exit) ... ok
+test_bug20_mo_khay_cmd_valid_batch_syntax_and_direct_token_read (test_portable_setup.PortableSetupTests.test_bug20_mo_khay_cmd_valid_batch_syntax_and_direct_token_read) ... ok
+test_check_server_reachable (test_portable_setup.PortableSetupTests.test_check_server_reachable) ... ok
+test_client_cli_dispatch (test_portable_setup.PortableSetupTests.test_client_cli_dispatch) ... Lệnh không hỗ trợ: unknown-cmd
+ok
+test_maintenance_running_handles_timeout_and_refused (test_portable_setup.PortableSetupTests.test_maintenance_running_handles_timeout_and_refused) ... ok
+test_powershell_scripts_parse_cleanly (test_portable_setup.PortableSetupTests.test_powershell_scripts_parse_cleanly) ... ok
+test_tray_main_handles_missing_token_without_crash (test_portable_setup.PortableSetupTests.test_tray_main_handles_missing_token_without_crash) ... OGK TRAY: Chưa thấy tray.token hoặc thiết bị chưa ghép cặp. Hãy chạy 1-CAI-HOAC-CAP-NHAT.cmd (Run as administrator).
+OGK TRAY: Không đọc được tray.token (access denied). Hãy chạy lại 1-CAI-HOAC-CAP-NHAT.cmd bằng quyền Administrator.
+ok
+test_web_session_script_hash_unchanged (test_portable_setup.PortableSetupTests.test_web_session_script_hash_unchanged) ... ok
+test_audit_received_before_and_after (test_revision.RevisionFlow.test_audit_received_before_and_after) ... ok
+test_blocked_sites_counts_and_csv (test_revision.RevisionFlow.test_blocked_sites_counts_and_csv) ... ok
+test_site_preview_ownership_and_signed_rule (test_revision.RevisionFlow.test_site_preview_ownership_and_signed_rule) ... ok
+test_edns_block_receipt_only_on_request (test_revision.RevisionRules.test_edns_block_receipt_only_on_request) ... ok
+test_idn_and_public_suffix (test_revision.RevisionRules.test_idn_and_public_suffix) ... ok
+test_inherited_policy_and_appeal (test_revision.RevisionRules.test_inherited_policy_and_appeal) ... ok
+test_lowering_quota_does_not_repeat_notices (test_revision.RevisionRules.test_lowering_quota_does_not_repeat_notices) ... ok
+test_receipt_survives_duplicate_and_restart (test_revision.RevisionRules.test_receipt_survives_duplicate_and_restart) ... ok
+test_unknown_and_protected (test_revision.RevisionRules.test_unknown_and_protected) ... ok
+test_warnings_after_time_reward (test_revision.RevisionRules.test_warnings_after_time_reward) ... ok
+test_install_anchors_local_cert_directory (test_service_enrollment_path.EnrollmentPathTests.test_install_anchors_local_cert_directory) ... ok
+test_update_anchors_local_cert_directory (test_service_enrollment_path.EnrollmentPathTests.test_update_anchors_local_cert_directory) ... ok
+test_console_changes_during_query (test_session_guard.ConsoleSessionTests.test_console_changes_during_query) ... ok
+test_no_console_during_switch (test_session_guard.ConsoleSessionTests.test_no_console_during_switch) ... ok
+test_process_gone_or_session_unknown (test_session_guard.ConsoleSessionTests.test_process_gone_or_session_unknown) ... ok
+test_process_id_validation_and_api_failure (test_session_guard.ConsoleSessionTests.test_process_id_validation_and_api_failure) ... ok
+test_same_console_allows_tray (test_session_guard.ConsoleSessionTests.test_same_console_allows_tray) ... ok
+test_switch_account_rejects_previous_tray (test_session_guard.ConsoleSessionTests.test_switch_account_rejects_previous_tray) ... ok
+test_win32_console_sentinels (test_session_guard.ConsoleSessionTests.test_win32_console_sentinels) ... ok
+test_win32_process_session_success (test_session_guard.ConsoleSessionTests.test_win32_process_session_success) ... ok
+test_win32_query_failure_is_not_visible (test_session_guard.ConsoleSessionTests.test_win32_query_failure_is_not_visible) ... ok
+test_child_requested_time_once (test_step2.LabFlow.test_child_requested_time_once) ... ok
+test_device_clock_warning_reaches_dashboard (test_step2.LabFlow.test_device_clock_warning_reaches_dashboard) ... ok
+test_domain_appeal_updates_signed_policy (test_step2.LabFlow.test_domain_appeal_updates_signed_policy) ... ok
+test_form_guards (test_step2.LabFlow.test_form_guards) ... ok
+test_live_commands_and_offline_replay (test_step2.LabFlow.test_live_commands_and_offline_replay) ... ok
+test_ownership_guard_and_admin_scope (test_step2.LabFlow.test_ownership_guard_and_admin_scope) ... ok
+test_pin_mismatch (test_step2.LabFlow.test_pin_mismatch) ... ok
+test_probe_entrypoint (test_step2.LabFlow.test_probe_entrypoint) ... ok
+test_request_from_locked_tray_requires_parent (test_step2.LabFlow.test_request_from_locked_tray_requires_parent) ... ok
+test_running_core_with_visible_tray_pulses (test_step2.LabFlow.test_running_core_with_visible_tray_pulses) ... Đã xác thực phụ huynh và thu hồi thiết bị trên máy chủ.
+Máy chủ LAN https://192.168.56.1:8444 • SHA-256: 84e0a81db521976adea0b3fe88711af200d8fec1c526e9e09fb6636951bfe6e7
+Đối chiếu dấu vân tay với cửa sổ server trước khi nhập mã ghép.
+Chưa tìm thấy DNS nguồn trả lời. Kiểm tra mạng rồi khởi động lại agent.
+ok
+test_shared_report_and_erasure (test_step2.LabFlow.test_shared_report_and_erasure) ... ok
+test_signed_policy_heartbeat_rotation_and_logout (test_step2.LabFlow.test_signed_policy_heartbeat_rotation_and_logout) ... ok
+test_stop_and_next_heartbeat_update_parent (test_step2.LabFlow.test_stop_and_next_heartbeat_update_parent) ... ok
+test_domain (test_step4.ReportRules.test_domain) ... ok
+test_encrypted_fields (test_step4.ReportRules.test_encrypted_fields) ... ok
+test_exe_name_only (test_step4.ReportRules.test_exe_name_only) ... ok
+test_foreground_durations (test_step4.ReportRules.test_foreground_durations) ... ok
+test_measure_percentile (test_step4.ReportRules.test_measure_percentile) ... ok
+test_pause (test_step4.ReportRules.test_pause) ... ok
+test_purge_removes_local_cache_before_ack (test_step4.ReportRules.test_purge_removes_local_cache_before_ack) ... ok
+test_report_format (test_step4.ReportRules.test_report_format) ... ok
+test_retention (test_step4.ReportRules.test_retention) ... ok
+test_upgrade_existing_v2 (test_step4.ReportRules.test_upgrade_existing_v2) ... ok
+test_active_console_tray_still_refreshes (test_tray_threading.WindowsTrayIsolationTests.test_active_console_tray_still_refreshes) ... ok
+test_icon_failure_stops_heartbeat (test_tray_threading.WindowsTrayIsolationTests.test_icon_failure_stops_heartbeat) ... ok
+test_inactive_console_tray_does_not_refresh (test_tray_threading.WindowsTrayIsolationTests.test_inactive_console_tray_does_not_refresh) ... ok
+test_native_click_is_queued_not_direct_ui_call (test_tray_threading.WindowsTrayIsolationTests.test_native_click_is_queued_not_direct_ui_call) ... ok
+test_native_timer_and_tk_interleaving_not_present (test_tray_threading.WindowsTrayIsolationTests.test_native_timer_and_tk_interleaving_not_present) ... ok
+test_nonlock_notification_does_not_create_event (test_tray_threading.WindowsTrayIsolationTests.test_nonlock_notification_does_not_create_event) ... ok
+test_unlock_clears_native_locked_state (test_tray_threading.WindowsTrayIsolationTests.test_unlock_clears_native_locked_state) ... ok
+test_windows_lock_notification_is_queued (test_tray_threading.WindowsTrayIsolationTests.test_windows_lock_notification_is_queued) ... ok
+test_boundaries_are_explicit (test_watchdog_recovery.TrayWatchdogTests.test_boundaries_are_explicit) ... ok
+test_normal_heartbeat (test_watchdog_recovery.TrayWatchdogTests.test_normal_heartbeat) ... ok
+test_old_five_second_ui_stall_does_not_kill_core (test_watchdog_recovery.TrayWatchdogTests.test_old_five_second_ui_stall_does_not_kill_core) ... ok
+test_real_lost_tray_still_stops_for_transparency (test_watchdog_recovery.TrayWatchdogTests.test_real_lost_tray_still_stops_for_transparency) ... ok
+test_short_windows_clock_change_stall_survives (test_watchdog_recovery.TrayWatchdogTests.test_short_windows_clock_change_stall_survives) ... ok
+test_startup_wait_without_tray (test_watchdog_recovery.TrayWatchdogTests.test_startup_wait_without_tray) ... ok
+test_install_includes_web_launchers_before_users_acl (test_web_install_packaging.WebInstallPackagingTests.test_install_includes_web_launchers_before_users_acl) ... ok
+test_update_includes_web_launchers_before_users_acl (test_web_install_packaging.WebInstallPackagingTests.test_update_includes_web_launchers_before_users_acl) ... ok
+test_browser_query_types_and_system_canary (test_web_route.WebRoute.test_browser_query_types_and_system_canary) ... ok
+test_switch_modes_on_same_running_resolver (test_web_route.WebRoute.test_switch_modes_on_same_running_resolver) ... ok
+test_immutable_school_allow_and_manual_subdomain_block (test_web_route_status.WebModeMatrix.test_immutable_school_allow_and_manual_subdomain_block) ... ok
+test_three_modes_have_distinct_web_decisions (test_web_route_status.WebModeMatrix.test_three_modes_have_distinct_web_decisions) ... ok
+test_canary_answer_means_windows_route_active (test_web_route_status.WindowsDnsPath.test_canary_answer_means_windows_route_active) ... ok
+test_failed_resolution_not_considered_active (test_web_route_status.WindowsDnsPath.test_failed_resolution_not_considered_active) ... ok
+test_incorrect_address_not_considered_active (test_web_route_status.WindowsDnsPath.test_incorrect_address_not_considered_active) ... ok
+
+----------------------------------------------------------------------
+Ran 228 tests in 357.942s
+
+OK

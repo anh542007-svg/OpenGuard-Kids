@@ -1,0 +1,46 @@
+% Bộ định dạng dùng chung: trình bày thống nhất theo báo cáo HCMUS tham khảo.
+\usepackage[vietnamese]{hcmus-report-template}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\baselinestretch}{1.23}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+\usepackage{etoolbox}
+\usepackage{url}
+\definecolor{OGKblue}{HTML}{173C64}
+\definecolor{OGKteal}{HTML}{137A85}
+\definecolor{OGKmuted}{HTML}{566879}
+\definecolor{OGKgold}{HTML}{B9823D}
+\definecolor{OGKlight}{HTML}{EEF5F8}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\nguon}[1]{\small\textit{Nguồn: #1}}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{17pt}
+\renewcommand{\arraystretch}{1.22}
+\hypersetup{colorlinks=true,linkcolor=OGKblue,citecolor=OGKblue,urlcolor=OGKblue,pdftitle={OpenGuard Kids - Báo cáo đồ án}}
+\newcommand{\ogkCover}[2]{%
+ \begin{titlepage}\thispagestyle{empty}\centering
+ {\large\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\[0.12cm]TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\\[0.12cm]KHOA CÔNG NGHỆ THÔNG TIN\par}
+ \vspace{1.35cm}\rule{\linewidth}{1pt}\\[0.52cm]
+ {\LARGE\bfseries #1\par}\vspace{0.35cm}
+ {\Large\bfseries ĐỀ TÀI: OPENGUARD KIDS\par}\vspace{0.28cm}\rule{\linewidth}{1pt}
+ \vspace{0.68cm}{\large\bfseries XÂY DỰNG ỨNG DỤNG HỖ TRỢ QUẢN LÝ\\VIỆC SỬ DỤNG MÁY TÍNH CỦA TRẺ EM\par}
+ \vspace{0.42cm}{\normalsize #2\par}
+ \vspace{1cm}
+ \begin{minipage}[t]{.56\linewidth}\raggedright
+ \textit{Sinh viên thực hiện:}\\[5pt]
+ Nguyễn Bá Việt Huy -- 25122050\\
+ Phạm Nguyễn Quốc Vinh -- 25122057\\
+ Lê Tuấn Anh -- 25122059
+ \end{minipage}\hfill
+ \begin{minipage}[t]{.41\linewidth}\raggedleft
+ \textit{Đơn vị đào tạo:}\\[5pt]Trường Đại học Khoa học Tự nhiên\\Đại học Quốc gia TP. Hồ Chí Minh
+ \end{minipage}
+ \vfill Thành phố Hồ Chí Minh\par\vspace{0.65cm}
+ \includegraphics[width=.31\linewidth]{assets/hcmus-logo.png}\par
+ \end{titlepage}}
+\newcommand{\canhbao}[1]{\begin{tcolorbox}[colback=OGKlight,colframe=OGKteal,title=\bfseries Lưu ý về phạm vi minh chứng]#1\end{tcolorbox}}

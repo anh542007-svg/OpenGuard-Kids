@@ -1,0 +1,10 @@
+fastapi==0.141.1
+uvicorn==0.52.1
+SQLAlchemy==2.0.58
+Jinja2==3.1.6
+python-multipart==0.0.32
+cryptography==50.0.0
+websockets>=14,<17
+pywin32>=308; sys_platform == "win32"
+tldextract>=5.1,<6
+passlib==1.7.4

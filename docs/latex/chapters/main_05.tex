@@ -1,0 +1,46 @@
+\section{Bảo mật, quyền riêng tư và giới hạn sử dụng}
+\label{ch:security}
+\subsection{Mô hình an toàn và đối tượng tấn công}
+OpenGuard Kids có hai nhóm rủi ro chính. Nhóm thứ nhất là trẻ hoặc người sử dụng tài khoản Windows thông thường tìm cách thay đổi hạn mức, đổi resolver, tắt Agent hoặc gửi yêu cầu ngoài quyền hạn. Nhóm thứ hai là người có quyền truy cập vào máy chủ hoặc dữ liệu liên lạc cố tình đọc, sửa hoặc giả mạo thông tin thuộc gia đình khác. Ngoài ra, phần mềm kiểm soát trẻ em có rủi ro bị lợi dụng để theo dõi người trưởng thành mà không có sự đồng ý; vì vậy thiết kế buộc hiển thị thông tin giám sát và không cho phép chạy ở chế độ ẩn.
+
+Việc chia ranh giới giữa Dashboard, API Server, Agent và hệ điều hành giúp xác định nơi cần thực hiện kiểm tra quyền. API thay đổi hồ sơ phải xác minh phụ huynh sở hữu hồ sơ tương ứng; Agent chỉ chấp nhận chính sách có tính toàn vẹn; Service cần ACL hạn chế quyền điều khiển và thay đổi cấu hình; trình duyệt không được coi là nguồn xác thực độc lập chỉ vì giao diện đã ẩn thao tác nhạy cảm.
+
+\subsection{Xác thực phụ huynh và phiên làm việc}
+Yêu cầu F5 quy định mật khẩu có tối thiểu mười ký tự, được băm bằng Argon2id hoặc scrypt, khóa tài khoản mười lăm phút sau năm lần sai và giới hạn tần suất theo IP. Phiên đăng nhập sử dụng cookie \code{HttpOnly}, \code{Secure}, \code{SameSite=Lax}, hạn sử dụng mười hai giờ; thao tác đăng xuất phải thu hồi phiên ở máy chủ. Các hành động ghi phải có bảo vệ CSRF. Các cơ chế scrypt và TOTP tham chiếu RFC 7914 và RFC 6238 \cite{scrypt,totp}.
+
+Kiểm thử tích hợp HTTPS xác nhận khóa sau năm lần sai, thời hạn khóa 900 giây, giới hạn theo IP, thuộc tính cookie, hết hạn phiên, thu hồi khi đăng xuất và bảo vệ CSRF. Kết quả định lượng được tổng hợp tại F5 ở chương nghiệm thu.
+
+\subsection{Kênh truyền và định danh thiết bị}
+Server được triển khai trên HTTPS, cho phép sử dụng chứng chỉ tự ký trong phòng thí nghiệm. Agent phải kiểm chứng dấu vân tay hoặc chứng chỉ đã ghim để chống trường hợp kết nối nhầm máy chủ. Bộ thông tin ghép bao gồm định danh thiết bị, access token ngắn hạn và refresh token dài hạn; token cần bị thu hồi khi gỡ thiết bị. Cấu trúc chính sách có phiên bản và chữ ký nhằm phát hiện nội dung bị sửa đổi khi truyền hoặc lưu cục bộ.
+
+TLS và chữ ký Ed25519 tham chiếu RFC 8446 và RFC 8032 \cite{tls,sign}. Kiểm thử TLS và pin chứng chỉ xác nhận từ chối kết nối không phù hợp. Chính sách bị sửa nội dung hoặc chữ ký bị từ chối trong các kiểm thử F4; thời gian áp dụng chính sách M4 là chỉ số hiệu năng độc lập.
+
+\subsection{Dữ liệu nhạy cảm, phân quyền và ACL cục bộ}
+Yêu cầu lưu trữ sử dụng AES-GCM với khóa lấy từ biến môi trường hoặc cơ chế bảo vệ khóa của Windows; cấm hardcode khóa trong mã nguồn. Bí mật thiết bị cần được băm khi lưu tại Server. Mối quan hệ một phụ huynh -- nhiều hồ sơ trẻ -- nhiều thiết bị làm phát sinh nguy cơ truy cập trực tiếp đối tượng (IDOR) nếu API chỉ nhận định danh hồ sơ mà không lọc theo chủ sở hữu. Đối với thiết bị Windows, tài khoản trẻ không thuộc nhóm Administrators và thư mục cấu hình Agent chỉ cho SYSTEM/Administrators ghi.
+
+Một phép thử Windows đã xác nhận lệnh \code{sc.exe stop OGKLab3} trong PowerShell không nâng quyền bị từ chối với \code{Access is denied}; Service vẫn ở trạng thái \code{Running}. Đây là bằng chứng hữu ích cho ranh giới quyền điều khiển dịch vụ, nhưng không chứng minh Agent chống được tài khoản Administrator, Safe Mode hoặc boot từ USB. Kiểm tra ACL trên Windows xác nhận chỉ SYSTEM và Administrators có ACE cho phép ghi tại bảy đối tượng kiểm tra; tài khoản chuẩn bị từ chối cả 51 yêu cầu quyền sửa đổi.
+
+\subsection{Phân tích mối đe dọa theo STRIDE}
+\begin{longtable}{p{14mm}p{0.35\linewidth}p{0.46\linewidth}}
+\caption{Các tình huống đe dọa chính và biện pháp kiểm soát}\\\toprule
+\textbf{Nhóm} & \textbf{Kịch bản} & \textbf{Biện pháp yêu cầu/định hướng}\\\midrule\endfirsthead
+\toprule \textbf{Nhóm} & \textbf{Kịch bản} & \textbf{Biện pháp yêu cầu/định hướng}\\\midrule\endhead
+S & Mạo danh phụ huynh bằng mật khẩu đoán được & Băm scrypt, giới hạn số lần sai, khóa và giới hạn theo IP.\\
+S & Agent giả mạo danh tính thiết bị & Token gắn \code{device_id}, kiểm tra chữ ký và thu hồi khi gỡ ghép.\\
+T & Sửa nội dung policy trên đường truyền & Kiểm chứng phiên bản và chữ ký trước khi áp dụng.\\
+T & Trẻ sửa cơ sở dữ liệu/đổi file cấu hình & ACL Windows, quyền không quản trị và phát hiện cấu hình giả.\\
+R & Phụ huynh phủ nhận đã đổi luật & Nhật ký người sửa, thời điểm, IP, giá trị cũ và mới.\\
+I & Người khác xem dữ liệu trẻ qua IDOR & Kiểm tra quyền sở hữu tại API và truy vấn SQLite.\\
+I & Lộ token hoặc thông tin nhạy cảm trên đĩa & Mã hóa AES-GCM/DPAPI và bảo vệ thư mục cục bộ.\\
+D & Đánh sập Server hoặc chặn mạng & Chính sách cache, hàng đợi sự kiện và cơ chế đồng bộ lại.\\
+E & Trẻ dùng tài khoản có đặc quyền tắt Service & Tài khoản chuẩn, cấu hình SCM và kiểm thử thao tác dừng.\\
+E & Sản phẩm bị dùng như stalkerware & Không ẩn Agent, thông báo hoạt động và giới hạn thu thập.\\
+\bottomrule
+\end{longtable}
+
+Bảng trên nêu ít nhất tám mối đe dọa theo nhóm STRIDE, bao gồm tình huống ``chính trẻ là người tấn công'' và nguy cơ theo dõi người lớn trái phép. Bảng chi tiết gồm 17 kịch bản và checklist ASVS chọn lọc trong \code{THREATMODEL.md} đối chiếu cơ chế, minh chứng và rủi ro tồn tại; không phải chứng nhận ASVS \cite{asvs}.
+
+\subsection{Nguyên tắc pháp lý và đạo đức}
+Khung pháp lý tham chiếu gồm Luật Trẻ em (văn bản hợp nhất 108/VBHN-VPQH), Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP \cite{law,data,decree}. Đồ án áp dụng nguyên tắc mục đích xác định, tối thiểu dữ liệu, giới hạn truy cập và quyền yêu cầu xóa. Mã ghép thể hiện thao tác cấp quyền của phụ huynh, không tự thân chứng minh đã đáp ứng mọi điều kiện đồng ý theo pháp luật. Việc triển khai thực tế cần xác định căn cứ xử lý, quyền của trẻ và người đại diện theo quy định hiện hành; kết quả kỹ thuật không phải chứng nhận tuân thủ pháp lý. Trẻ được quyền xem dữ liệu hoạt động của mình, gửi phản hồi về chặn nhầm và biết lịch sử thay đổi chính sách. \code{PRIVACY.md} trình bày bảng dữ liệu -- mục đích -- thời gian lưu -- bên truy cập, kèm bản diễn giải phù hợp lứa tuổi tiểu học.
+
+Về mặt kỹ thuật, tính minh bạch cũng giới hạn cách triển khai: sản phẩm không dùng rootkit, không che giấu dịch vụ, không âm thầm thu phím hoặc nội dung màn hình. Agent tạm ngừng kiểm soát khi đổi phiên, tiếp nhận Tray đúng phiên console mới hoặc tự dừng nếu thiếu Tray. Chỉ cài đa phiên trên máy chuyên dụng có sự đồng ý của người dùng liên quan. Lưu trữ chỉ nên kéo dài 90 ngày đối với dữ liệu sự kiện theo yêu cầu, có quy trình xóa đồng bộ khi phụ huynh quyết định xóa hồ sơ. Việc tự xóa trên Agent đang offline là một trạng thái cần xác nhận bằng biên nhận sau kết nối lại, không thể suy luận từ giao diện Server đã mất hồ sơ.

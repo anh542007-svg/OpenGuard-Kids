@@ -1,0 +1,19 @@
+F3_DEVICE_COUNTS ACTIVE=1 REVOKED=1
+F3_SERVER_BEFORE child=1 event_log=518 audit=8 pairing=0 device=2 family_task=0 pending=0 event_receipt=519 clock_warning=1 child_request=0 child_view=0 device_stop=1 wipe_receipt=0 historical_wipe_receipt=1
+F3_LOCAL_BEFORE cache=1 identity=1 tray_token=1
+F3_BACKUP_V7_PRESENT=1
+F3_BASELINE=PASS PROFILE=Test-F1
+F3_ACTION=ERASE_ONLY_TEST_F1_IN_DASHBOARD_KEEP_DEMO_RUNNING
+F3_SAMPLE ELAPSED_SEC=0.000 SERVER_GONE=0 WIPE_PENDING=0 LOCAL_FILES_LEFT=5 CORE_STOPPED=0
+F3_SAMPLE ELAPSED_SEC=30.625 SERVER_GONE=1 WIPE_PENDING=1 LOCAL_FILES_LEFT=5 CORE_STOPPED=0
+F3_SERVER_AFTER_DELETE child=0 event_log=0 audit=0 pairing=0 device=0 family_task=0 pending=0 event_receipt=0 clock_warning=0 child_request=0 child_view=0 device_stop=0 wipe_receipt=1 historical_wipe_receipt=1
+F3_SAMPLE ELAPSED_SEC=31.141 SERVER_GONE=1 WIPE_PENDING=1 LOCAL_FILES_LEFT=6 CORE_STOPPED=0
+F3_SAMPLE ELAPSED_SEC=32.641 SERVER_GONE=1 WIPE_PENDING=0 LOCAL_FILES_LEFT=0 CORE_STOPPED=1
+F3_SERVER_FINAL child=0 event_log=0 audit=0 pairing=0 device=0 family_task=0 pending=0 event_receipt=0 clock_warning=0 child_request=0 child_view=0 device_stop=0 wipe_receipt=0 historical_wipe_receipt=1
+F3_OTHER_PROFILES_AND_DEVICES_PRESERVED=PASS
+F3_LOCAL_CACHE_IDENTITY_REMOVED=PASS
+F3_ACTIVE_WIPE_RECEIPT_CLEARED=PASS
+F3_WIPE_RECEIPT_SEEN=YES
+F3_DELETE_TO_COMPLETE_OBSERVED_SEC=2.016
+F3_ACTIVE_DEVICE_ERASURE=PASS
+F3_RESULT=PARTIAL_HISTORICAL_WIPE_PENDING

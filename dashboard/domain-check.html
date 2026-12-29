@@ -1,0 +1,7 @@
+{% extends "layout.html" %}
+{% block title %}Tra quy tắc website · OGK{% endblock %}
+{% block content %}
+<header class="title-row"><div><h1>Quy tắc website</h1><p class="sub">{{ alias }} · Chính sách v{{ version }}</p></div><a class="button secondary" href="/">← Tổng quan</a></header>
+<section class="card stack"><p>{{ alias }} · Chính sách {{ version }}</p><h2>{{ domain }} · {{ result }}</h2><p>{{ reason }}</p>
+<p>Kết quả dựa trên chính sách đã lưu. Đối chiếu phiên bản ở khay OGK để biết máy đã nhận luật này chưa. Phép tra không mở website.</p></section>
+{% endblock %}

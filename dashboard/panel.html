@@ -1,0 +1,796 @@
+{% extends "layout.html" %}
+{% block width %}{% if not current %}narrow{% endif %}{% endblock %}
+{% block content %}
+{% from "icons.html" import glyph %}
+{% if current %}
+<header class="hero"><img class="art" src="/assets/family-desk.webp" alt=""><div><h1>Thiết bị của gia đình</h1><a class="button" href="/">Cập nhật trạng thái</a></div></header>
+<dl class="stats">
+<div class="statbox"><span class="tile">{{ glyph('child') }}</span><div><dt>Hồ sơ trẻ</dt><dd>{{ rows|map(attribute='id')|unique|list|length }}</dd></div></div>
+<div class="statbox"><span class="tile">{{ glyph('device') }}</span><div><dt>Thiết bị đã ghép</dt><dd>{{ rows|selectattr('device_id')|list|length }}</dd></div></div>
+<div class="statbox"><span class="tile">{{ glyph('mail') }}</span><div><dt>Yêu cầu chờ duyệt</dt><dd data-request-count>{{ pending_count }}</dd></div></div>
+</dl>
+
+<div class="stack" id="profiles">
+{% if code %}<section class="card pair-result" aria-label="Mã ghép thiết bị"><h2>Mã ghép thiết bị</h2><output>{{ code }}</output><p>Dùng một lần trong 10 phút. Nhập mã vào cửa sổ OGK trên máy cần ghép.</p></section>{% endif %}
+
+{% for child_id, devices in rows|groupby('id') %}
+{% set pause_until = devices[0].rules.get('pause_until', 0) %}
+<section class="card child-card" id="child-{{ child_id }}">
+ <div class="child-head">
+  <div class="group-name">
+   <span class="tile green">{{ glyph("child") }}</span>
+   <div>
+    <h2>{{ devices[0].alias }}<small>Chính sách v{{ devices[0].version }}{% if pause_until > server_now %}<span class="pause-pill">Tạm nghỉ đến {{ pause_until|vntime }}</span>{% endif %}</small></h2>
+   </div>
+  </div>
+  <div class="child-actions">
+   <form method="post" action="/reports/{{ child_id }}/pause">
+    <input type="hidden" name="csrf" value="{{ current.csrf }}">
+    <input type="hidden" name="base_version" value="{{ devices[0].version }}">
+    <button class="secondary" name="action" value="{{ 'resume' if pause_until > server_now else 'pause' }}">{{ 'Kết thúc tạm nghỉ' if pause_until > server_now else 'Tạm nghỉ 2 giờ' }}</button>
+   </form>
+   <a class="button secondary" href="/reports/{{ child_id }}">Báo cáo &amp; Yêu cầu →</a>
+  </div>
+ </div>
+
+ <ul class="devices">
+ {% for d in devices %}
+  <li>
+  {% if d.device_id %}
+   <div class="device-row">
+    <div class="device-info">
+     <strong>Thiết bị <code class="device-code">{{ d.device_id[:8] }}</code></strong>
+     <p class="sub" data-status-id="{{ d.device_id }}" data-pending="{{ 1 if d.reported_version != d.version else 0 }}">{% if d.stopped_at %}<span class="connection stale">Agent đã dừng</span> · {{ d.stopped_at|vntime }}{% elif d.last_seen %}<span class="connection {{ 'fresh' if server_now-d.last_seen<=120 else 'stale' }}">{{ 'Đã nhận heartbeat' if server_now-d.last_seen<=120 else 'Chưa có nhịp mới' }}</span> · {{ d.last_seen|vntime }} · Bản {{ d.reported_version }}{% if d.reported_version != d.version %} (chờ bản {{ d.version }}){% endif %}{% else %}Đang chờ heartbeat{% endif %}{% if d.clock_warning %}<br><span class="connection stale">Lần gần nhất giờ máy lệch quá 2 phút · {{ d.clock_warning|vntime }}</span>{% endif %}</p>
+    </div>
+    <form class="actions" aria-label="Lệnh cho {{ d.device_id[:8] }}" action="/commands" method="post">
+     <input type="hidden" name="csrf" value="{{ current.csrf }}"><input type="hidden" name="device_id" value="{{ d.device_id }}">
+     <button class="secondary" name="action" value="lock">Khóa ngay</button>
+     <button class="secondary" name="action" value="unlock">Mở khóa</button>
+     <button name="action" value="plus15">+15 phút</button>
+    </form>
+   </div>
+   <details class="unlink"><summary>Ngắt ghép máy này</summary><p>Thiết bị sẽ ngừng nhận lệnh và xóa bộ đệm khi liên lạc lại. Báo cáo đã đồng bộ được giữ theo hạn lưu.</p>
+    <form method="post" action="/reports/{{ child_id }}/devices/{{ d.device_id }}/revoke">
+     <input type="hidden" name="csrf" value="{{ current.csrf }}">
+     <label class="labeled">Nhập mã máy {{ d.device_id[:8] }}<input required name="confirm" minlength="8" maxlength="8" autocomplete="off"></label>
+     <button class="warn">Ngắt ghép</button>
+    </form>
+   </details>
+  {% else %}<p class="empty">Chưa ghép thiết bị.</p>{% endif %}
+  </li>
+ {% endfor %}
+ </ul>
+
+ <details class="pair-fold"{% if not devices[0].device_id %} open{% endif %}>
+  <summary>+ Ghép thiết bị mới</summary>
+  <form class="stack" method="post" action="/pair">
+   <input type="hidden" name="csrf" value="{{ current.csrf }}"><input type="hidden" name="child_id" value="{{ child_id }}">
+   <label class="check"><input required type="checkbox" name="consent" value="yes"><span>Tôi đồng ý ghép thiết bị thử nghiệm với hồ sơ này và ghi nhận tên ứng dụng, thời lượng dùng, tên miền, thời điểm, trạng thái thiết bị và yêu cầu của trẻ. Nhật ký hoạt động được giữ tối đa 90 ngày.</span></label>
+   <div><button>Tạo mã ghép</button></div>
+  </form>
+ </details>
+
+ <details class="rule config-fold">
+  <summary>Thiết lập quy tắc cho {{ devices[0].alias }}</summary>
+  <form class="stack policy-form" method="post" action="/agent-config">
+   <input type="hidden" name="csrf" value="{{ current.csrf }}"><input type="hidden" name="child_id" value="{{ child_id }}">
+   <input type="hidden" name="replace_lists" value="true"><input type="hidden" name="base_version" value="{{ devices[0].version }}">
+   <input type="hidden" name="group_form" value="true">
+
+   <div class="rule-tabs" role="tablist" aria-label="Nhóm quy tắc">
+    <button type="button" class="rule-tab is-active" role="tab" aria-selected="true" data-tab="time">Thời gian &amp; Lịch</button>
+    <button type="button" class="rule-tab" role="tab" aria-selected="false" data-tab="apps">Ứng dụng</button>
+    <button type="button" class="rule-tab" role="tab" aria-selected="false" data-tab="groups">Nhóm ngân sách</button>
+    <button type="button" class="rule-tab" role="tab" aria-selected="false" data-tab="web">Website</button>
+   </div>
+
+   <div class="tab-pane" data-pane="time">
+    <div class="grid">
+     <label class="labeled">Hạn mức ngày thường (phút)<input required name="weekdays" value="{{ devices[0].rules.weekday_minutes }}" type="number" min="1" max="1440"></label>
+     <label class="labeled">Hạn mức cuối tuần (phút)<input required name="weekends" value="{{ devices[0].rules.weekend_minutes }}" type="number" min="1" max="1440"></label>
+    </div>
+    <fieldset class="week">
+     <legend>Lịch dùng máy · mỗi ô 30 phút</legend>
+     <div class="slot-head">
+      <label class="labeled">Ngày <select class="weekday">{% for day in ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'] %}<option value="{{ loop.index0 }}">{{ day }}</option>{% endfor %}</select></label>
+      <div class="slot-actions"><button type="button" class="secondary slot-fill" data-fill="1">Bật cả ngày</button><button type="button" class="secondary slot-fill" data-fill="0">Tắt cả ngày</button></div>
+     </div>
+     <div class="slots"></div>
+     <label class="labeled raw">Lịch 7 ngày × 48 ô<textarea name="slots">{% for day in devices[0].rules.allowed_slots %}{% for allowed in day %}{{ '1' if allowed else '0' }}{% endfor %}{{ "\n" if not loop.last }}{% endfor %}</textarea></label>
+    </fieldset>
+   </div>
+
+   <div class="tab-pane" data-pane="apps" hidden>
+    <div class="app-rules-box">
+     <div class="app-rules-head">
+      <div><h3>Chặn / Chỉ cho phép ứng dụng</h3><p>Khóa hoặc cấp phép chính xác theo mã SHA-256 để chống đổi tên tệp .exe.</p></div>
+      <div class="mode-toggle" role="radiogroup" aria-label="Chế độ danh sách ứng dụng">
+       <button type="button" class="mode-btn" data-mode="deny">Chặn ứng dụng đã chọn</button>
+       <button type="button" class="mode-btn" data-mode="allow">Chỉ cho phép ứng dụng đã chọn</button>
+      </div>
+     </div>
+     <select name="app_mode" class="app-mode-select" hidden><option value="deny">Chặn</option><option value="allow" {% if devices[0].rules.allowed_apps %}selected{% endif %}>Chỉ cho phép</option></select>
+     <p class="mode-hint allow-warning" hidden>Chế độ <strong>Chỉ cho phép</strong> sẽ tự động đóng mọi ứng dụng mở lên mà không có trong danh sách bên dưới (trừ tiến trình hệ thống Windows).</p>
+     <ul class="app-chip-list"></ul>
+     <p class="app-empty empty-note">Chưa có ứng dụng nào trong danh sách. Chọn tệp .exe bên dưới hoặc bấm chọn từ mục gợi ý.</p>
+     <label class="drop-picker"><span class="drop-title">Chọn tệp .exe để tự tính SHA-256 (có thể chọn nhiều tệp)</span><input type="file" accept=".exe" multiple class="hash-file"><small>Mã băm được tính trực tiếp trong trình duyệt, hỗ trợ tệp lớn.</small><output class="hash-status" aria-live="polite"></output></label>
+     <details class="advanced-raw"><summary>Nhập / dán danh sách thủ công (nâng cao)</summary><label class="labeled">Mỗi dòng: <code>tên.exe &lt;SHA-256&gt;</code><textarea name="apps">{% for pair in devices[0].rules.allowed_apps or devices[0].rules.blocked_apps %}{{ pair|join(' ') }}{{ "\n" if not loop.last }}{% endfor %}</textarea></label></details>
+    </div>
+
+    <fieldset class="seen-apps">
+     <div class="seen-apps-head"><legend>Ứng dụng đã thấy trên máy trẻ</legend>{% set child_apps = (seen_apps|default({})).get(child_id, []) %}<span class="pill-count">{{ child_apps|length }} ứng dụng</span></div>
+     {% if child_apps %}
+     <p>Tìm nhanh và bấm một nút để đưa ngay vào danh sách Chặn/Cho phép hoặc phân nhóm Học tập / Trò chơi.</p>
+     <div class="seen-toolbar">
+      <input type="search" class="seen-search" placeholder="Tìm tên ứng dụng hoặc mã SHA-256…" aria-label="Tìm ứng dụng đã thấy">
+      <div class="seen-filters" role="group" aria-label="Lọc ứng dụng">
+       <button type="button" class="filter-chip is-active" data-filter="all">Tất cả</button>
+       <button type="button" class="filter-chip" data-filter="renamed">Nghi đổi tên</button>
+       <button type="button" class="filter-chip" data-filter="unassigned">Chưa gán luật</button>
+      </div>
+     </div>
+     <ul class="seen-app-grid">
+     {% for app in child_apps %}
+      <li class="seen-app-card" data-exe="{{ app.exe_name }}" data-orig="{{ app.original_name or '' }}" data-hash="{{ app.sha256 }}" data-renamed="{{ 1 if app.renamed else 0 }}">
+       <div class="seen-card-top">
+        <span class="app-avatar{% if app.renamed %} is-renamed{% endif %}" aria-hidden="true">{{ app.exe_name[:1]|upper }}</span>
+        <div class="seen-app-meta">
+         <div class="seen-title-row"><strong>{{ app.exe_name }}</strong>{% if app.renamed %} <span class="rename-flag">Nghi đổi tên · gốc {{ app.original_name }}</span>{% endif %}</div>
+         <small>Máy <code>{{ app.device_id[:8] }}</code> · SHA-256 <code title="{{ app.sha256 }}">{{ app.sha256[:12] }}…</code> · {{ app.last_seen|vntime }}</small>
+         <div class="seen-app-badges"></div>
+        </div>
+       </div>
+       <div class="card-actions">
+        <button type="button" class="secondary seen-app-pick" data-app-name="{{ app.exe_name }}" data-app-hash="{{ app.sha256 }}">+ Chặn</button>
+        <button type="button" class="secondary seen-app-group" data-group="study" data-app-name="{{ app.exe_name }}" data-app-hash="{{ app.sha256 }}">+ Học tập</button>
+        <button type="button" class="secondary seen-app-group" data-group="games" data-app-name="{{ app.exe_name }}" data-app-hash="{{ app.sha256 }}">+ Trò chơi</button>
+       </div>
+      </li>
+     {% endfor %}
+     </ul>
+     <p class="seen-empty empty-note" hidden>Không có ứng dụng nào khớp bộ lọc hiện tại.</p>
+     <output class="seen-app-status" aria-live="polite"></output>
+     {% else %}<p class="empty-note">Chưa có ứng dụng nào được máy trẻ gửi lên. Mở ứng dụng trên máy trẻ để hệ thống tự gợi ý đúng mã SHA-256.</p>{% endif %}
+    </fieldset>
+   </div>
+
+   <div class="tab-pane" data-pane="groups" hidden>
+    <fieldset class="group-rules">
+     <legend>Ngân sách ứng dụng theo ngày</legend>
+     <p>Phân nhóm ứng dụng để theo dõi và giới hạn thời gian dùng mỗi ngày. Có thể chọn trực tiếp tệp .exe để tự tính SHA-256 chống đổi tên. Mỗi ứng dụng chỉ thuộc một nhóm.</p>
+     {% set groups = devices[0].rules.get('activity_groups', {}) %}
+     <div class="group-grid">
+     {% for key, title in [('study', 'Học tập'), ('games', 'Trò chơi')] %}{% set group = groups.get(key, {}) %}
+      {% set ns = namespace(lines=[], hashed=[]) %}
+      {% for pair in group.get('hashes', []) %}{% if pair|length == 2 %}{% set _ = ns.lines.append(pair[0] ~ ' ' ~ pair[1]) %}{% set _ = ns.hashed.append(pair[0]) %}{% endif %}{% endfor %}
+      {% for exe in group.get('apps', []) %}{% if exe not in ns.hashed %}{% set _ = ns.lines.append(exe) %}{% endif %}{% endfor %}
+      <section class="group-card group-card--{{ key }}" data-group="{{ key }}">
+       <div class="group-card-head"><h4>{{ title }}</h4><span class="group-count">0 ứng dụng</span></div>
+       <div class="group-limit-row">
+        <label class="labeled">Phút/ngày<input name="{{ key }}_minutes" type="number" min="1" max="1440" value="{{ group.get('minutes') or '' }}" placeholder="Không giới hạn"></label>
+        <div class="minute-presets" aria-label="Chọn nhanh phút/ngày">
+         <button type="button" class="preset-btn" data-minutes="30">30p</button>
+         <button type="button" class="preset-btn" data-minutes="60">60p</button>
+         <button type="button" class="preset-btn" data-minutes="90">90p</button>
+         <button type="button" class="preset-btn" data-minutes="">Không giới hạn</button>
+        </div>
+       </div>
+       <ul class="group-chip-list"></ul>
+       <p class="group-empty empty-note">Chưa có ứng dụng trong nhóm {{ title|lower }}.</p>
+       <label class="drop-picker drop-picker--compact"><span class="drop-title">Chọn tệp .exe cho nhóm {{ title|lower }} (tự tính SHA-256)</span><input type="file" accept=".exe" multiple class="hash-file group-hash-file" data-group="{{ key }}"><output class="hash-status" aria-live="polite"></output></label>
+       <details class="advanced-raw"><summary>Nhập thủ công (tên.exe hoặc tên.exe + SHA-256)</summary><label class="labeled">Mỗi dòng hoặc cách nhau dấu phẩy<textarea name="{{ key }}_apps" placeholder="{{ 'notepad.exe' if key=='study' else 'trochoi.exe' }}">{{ ns.lines|join("\n") }}</textarea></label></details>
+      </section>
+     {% endfor %}
+     </div>
+    </fieldset>
+   </div>
+
+   <div class="tab-pane" data-pane="web" hidden>
+    <label class="labeled">Chính sách website<select name="web_mode">{% for key, label in [('standard', 'Tiêu chuẩn · cho phép miền chưa biết'), ('review', 'Cần duyệt miền chưa biết'), ('study', 'Học tập · duyệt miền lạ và hạn chế giải trí')] %}<option value="{{ key }}" {% if devices[0].rules.get('web_mode', 'standard') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <p class="sub">Trên máy trẻ cần chọn <strong>Bật lọc web…</strong> để chuyển DNS vào OGK. Miền trường học và trợ giúp được ưu tiên.</p>
+    <label class="labeled">Danh sách miền chặn (cách nhau bằng dấu phẩy)<input name="domains" value="{{ devices[0].rules.blocked_domains|default([])|join(', ') }}" placeholder="ví dụ: example.com, game.example"></label>
+    <label class="labeled">Miền cho phép theo yêu cầu đã duyệt<input name="permitted" value="{{ devices[0].rules.permitted_domains|default([])|join(', ') }}" placeholder="ví dụ: lib.edu.vn"></label>
+    <label class="labeled">Proxy HTTP(S) cục bộ (tùy chọn)<select name="proxy_enabled"><option value="false" {% if not devices[0].rules.get('proxy_enabled', false) %}selected{% endif %}>Tắt</option><option value="true" {% if devices[0].rules.get('proxy_enabled', false) %}selected{% endif %}>Bật tại 127.0.0.1:18744</option></select></label>
+    <label class="labeled">Chặn đường dẫn HTTP (mỗi dòng một miền/đường-dẫn)<textarea name="proxy_paths" maxlength="16000" placeholder="example.org/games">{{ devices[0].rules.get('proxy_http_paths', [])|join('\n') }}</textarea></label>
+    <p class="sub">Chỉ ứng dụng được cấu hình dùng proxy mới đi qua proxy. HTTPS CONNECT lọc tên miền, không giải mã TLS; không lọc đường dẫn HTTPS. Không lưu URL truy cập. Miền trợ giúp và giáo dục được ưu tiên. DNS vẫn là lớp chính.</p>
+   </div>
+
+   <div class="form-footer">
+    <p class="form-guard-error" role="alert" hidden></p>
+    <button>Lưu chính sách</button>
+   </div>
+  </form>
+ </details>
+
+ <details class="rule check-fold">
+  <summary>Tra quy tắc của một website</summary>
+  <form class="stack" action="/reports/{{ child_id }}/domain-check" method="post">
+   <input type="hidden" name="csrf" value="{{ current.csrf }}">
+   <label class="labeled">Tên miền<input name="domain" required maxlength="253" placeholder="ví dụ: moet.gov.vn"></label>
+   <div><button class="secondary">Kiểm tra theo luật đã lưu</button></div>
+  </form>
+ </details>
+</section>
+{% endfor %}
+
+<details id="new-profile" class="card">
+ <summary>+ Thêm hồ sơ trẻ</summary>
+ <form class="stack" method="post" action="/children/create">
+  <input type="hidden" name="csrf" value="{{ current.csrf }}">
+  <label class="labeled">Tên gọi trong gia đình<input required name="alias" maxlength="48"></label>
+  <div><button>Tạo hồ sơ</button></div>
+ </form>
+</details>
+{% if waiting %}<p class="sub">Còn {{ waiting }} thiết bị chưa xác nhận xóa bộ đệm.</p>{% endif %}
+</div>
+{% else %}
+<div class="auth-grid"><img src="/assets/family-desk.webp" alt=""><section class="card sign-in"><h1>Đăng nhập phụ huynh</h1>
+<form class="stack" action="/auth/login" method="post"><input type="hidden" name="csrf" value="{{ login_csrf }}">
+<label class="labeled">Tài khoản<input name="login" required autocomplete="username"></label>
+<label class="labeled">Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label>
+<details><summary>Đã bật xác thực hai bước?</summary><label class="labeled">Mã xác thực hoặc mã khôi phục<input name="second_factor" autocomplete="one-time-code" maxlength="24"></label></details>
+<button>Đăng nhập</button></form></section></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+async function refreshPendingDevices() {
+ const pending = document.querySelectorAll('[data-status-id]');
+ if (!pending.length) return;
+ try {
+   if (document.visibilityState === "visible") {
+     const response = await fetch("/", {cache:"no-store"});
+     if (response.ok) {
+       const latest = new DOMParser().parseFromString(await response.text(), "text/html");
+       const count = latest.querySelector("[data-request-count]");
+       if (count) document.querySelector("[data-request-count]").textContent = count.textContent;
+       for (const row of pending) {
+         const next = latest.querySelector('[data-status-id="'+CSS.escape(row.dataset.statusId)+'"]');
+         if (next) {
+           row.replaceWith(next);
+         } else {
+           row.textContent = "Trạng thái đã thay đổi. Bấm Cập nhật trạng thái để xem lại.";
+           row.dataset.pending = "0";
+         }
+       }
+     }
+   }
+ } catch { /* Retry without disturbing unsaved settings. */ }
+ window.setTimeout(refreshPendingDevices, 5000);
+}
+window.setTimeout(refreshPendingDevices, 1500);
+
+for (const link of document.querySelectorAll('[data-open-target]')) {
+ link.addEventListener("click", () => {
+   const target = document.getElementById(link.dataset.openTarget);
+   if (target && target.tagName === "DETAILS") target.open = true;
+ });
+}
+
+const SHA256_K = new Uint32Array([
+ 0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+ 0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+ 0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+ 0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+ 0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+ 0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+ 0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+ 0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+]);
+function createStreamingSha256() {
+ const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+ const W = new Uint32Array(64), buf = new Uint8Array(64);
+ let bufLen = 0, totalBytes = 0;
+ function compress(block, off) {
+  for (let i = 0; i < 16; i++) {
+   const j = off + i * 4;
+   W[i] = ((block[j] << 24) | (block[j + 1] << 16) | (block[j + 2] << 8) | block[j + 3]) >>> 0;
+  }
+  for (let i = 16; i < 64; i++) {
+   const s0 = ((W[i-15] >>> 7) | (W[i-15] << 25)) ^ ((W[i-15] >>> 18) | (W[i-15] << 14)) ^ (W[i-15] >>> 3);
+   const s1 = ((W[i-2] >>> 17) | (W[i-2] << 15)) ^ ((W[i-2] >>> 19) | (W[i-2] << 13)) ^ (W[i-2] >>> 10);
+   W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+  }
+  let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+  for (let i = 0; i < 64; i++) {
+   const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+   const ch = (e & f) ^ (~e & g);
+   const t1 = (h + S1 + ch + SHA256_K[i] + W[i]) >>> 0;
+   const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+   const maj = (a & b) ^ (a & c) ^ (b & c);
+   const t2 = (S0 + maj) >>> 0;
+   h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+  }
+  H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+  H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+ }
+ return {
+  update(chunk) {
+   totalBytes += chunk.length;
+   let pos = 0;
+   if (bufLen > 0) {
+    const take = Math.min(64 - bufLen, chunk.length);
+    buf.set(chunk.subarray(0, take), bufLen);
+    bufLen += take; pos += take;
+    if (bufLen === 64) { compress(buf, 0); bufLen = 0; }
+   }
+   while (pos + 64 <= chunk.length) { compress(chunk, pos); pos += 64; }
+   if (pos < chunk.length) { buf.set(chunk.subarray(pos), 0); bufLen = chunk.length - pos; }
+  },
+  hex() {
+   buf[bufLen++] = 0x80;
+   if (bufLen > 56) { buf.fill(0, bufLen, 64); compress(buf, 0); bufLen = 0; }
+   buf.fill(0, bufLen, 56);
+   const bits = totalBytes * 8;
+   const hi = Math.floor(bits / 0x100000000), lo = bits >>> 0;
+   buf[56] = (hi >>> 24) & 255; buf[57] = (hi >>> 16) & 255; buf[58] = (hi >>> 8) & 255; buf[59] = hi & 255;
+   buf[60] = (lo >>> 24) & 255; buf[61] = (lo >>> 16) & 255; buf[62] = (lo >>> 8) & 255; buf[63] = lo & 255;
+   compress(buf, 0);
+   return Array.from(H, x => x.toString(16).padStart(8, "0")).join("");
+  }
+ };
+}
+async function computeExeSha256(file, onProgress) {
+ if (file.size <= 150 * 1024 * 1024 && window.crypto && window.crypto.subtle) {
+  try {
+   const bytes = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+  } catch { /* Fall back to chunked streaming SHA-256. */ }
+ }
+ const hasher = createStreamingSha256(), chunkSize = 4 * 1024 * 1024;
+ for (let offset = 0; offset < file.size; offset += chunkSize) {
+  const slice = await file.slice(offset, Math.min(file.size, offset + chunkSize)).arrayBuffer();
+  hasher.update(new Uint8Array(slice));
+  if (onProgress && file.size > chunkSize) {
+   onProgress(Math.min(99, Math.floor(((offset + slice.byteLength) * 100) / file.size)));
+  }
+  await new Promise(resolve => window.setTimeout(resolve, 0));
+ }
+ return hasher.hex();
+}
+
+for (const form of document.querySelectorAll('form[action="/agent-config"]')) {
+ const tabButtons = [...form.querySelectorAll(".rule-tab")];
+ const tabPanes = [...form.querySelectorAll(".tab-pane")];
+ function showTab(tabName) {
+  for (const btn of tabButtons) {
+   const active = btn.dataset.tab === tabName;
+   btn.classList.toggle("is-active", active);
+   btn.setAttribute("aria-selected", active ? "true" : "false");
+  }
+  for (const pane of tabPanes) {
+   pane.hidden = pane.dataset.pane !== tabName;
+  }
+ }
+ for (const btn of tabButtons) {
+  btn.addEventListener("click", () => showTab(btn.dataset.tab));
+ }
+ form.addEventListener("invalid", event => {
+  const pane = event.target.closest(".tab-pane");
+  if (pane && pane.hidden) showTab(pane.dataset.pane);
+ }, true);
+
+ const modeSelect = form.querySelector(".app-mode-select");
+ const modeButtons = [...form.querySelectorAll(".mode-btn")];
+ const allowWarning = form.querySelector(".allow-warning");
+ const appsArea = form.elements.apps;
+ const appListEl = form.querySelector(".app-chip-list");
+ const appEmptyEl = form.querySelector(".app-empty");
+ const guardErrorEl = form.querySelector(".form-guard-error");
+ const seenCards = [...form.querySelectorAll(".seen-app-card")];
+ const seenSearch = form.querySelector(".seen-search");
+ const seenFilters = [...form.querySelectorAll(".filter-chip")];
+ const seenEmptyEl = form.querySelector(".seen-empty");
+ const seenStatusEl = form.querySelector(".seen-app-status");
+ const groupAreas = {
+  study: form.elements.study_apps,
+  games: form.elements.games_apps,
+ };
+ const groupLabels = { study: "Học tập", games: "Trò chơi" };
+
+ function isValidExe(name) {
+  return /^[\w.+() -]{1,124}\.exe$/i.test((name || "").trim());
+ }
+
+ function parseAppRules(text) {
+  const rows = [];
+  const invalid = [];
+  const seen = new Set();
+  for (const rawLine of (text || "").split(/\r?\n/)) {
+   const line = rawLine.trim();
+   if (!line) continue;
+   const m = line.toLowerCase().match(/^(.+?)\s+([0-9a-f]{64})$/);
+   if (!m || !isValidExe(m[1])) {
+    invalid.push(line);
+    continue;
+   }
+   const exe = m[1].trim(), sha = m[2];
+   const key = exe + "|" + sha;
+   if (!seen.has(key)) {
+    seen.add(key);
+    rows.push({ exe, sha });
+   }
+  }
+  return { rows, invalid };
+ }
+
+ function writeAppRules(rows) {
+  appsArea.value = rows.map(r => r.exe + " " + r.sha).join("\n");
+ }
+
+ function parseGroupEntries(text) {
+  const rows = [];
+  const invalid = [];
+  const seen = new Set();
+  for (const token of (text || "").split(/[\r\n,]+/)) {
+   const item = token.trim();
+   if (!item) continue;
+   const lower = item.toLowerCase();
+   const m = lower.match(/^(.+?)\s+([0-9a-f]{64})$/);
+   if (m) {
+    const exe = m[1].trim(), sha = m[2];
+    if (!isValidExe(exe)) {
+     invalid.push(item);
+     continue;
+    }
+    const key = exe + "|" + sha;
+    if (!seen.has(key)) {
+     seen.add(key);
+     rows.push({ exe, sha });
+    }
+   } else if (isValidExe(lower)) {
+    const key = lower + "|";
+    if (!seen.has(key)) {
+     seen.add(key);
+     rows.push({ exe: lower, sha: "" });
+    }
+   } else {
+    invalid.push(item);
+   }
+  }
+  return { rows, invalid };
+ }
+
+ function writeGroupEntries(groupKey, rows) {
+  const area = groupAreas[groupKey];
+  if (area) {
+   area.value = rows.map(r => r.sha ? r.exe + " " + r.sha : r.exe).join("\n");
+  }
+ }
+
+ function makeBadge(text, cls) {
+  const span = document.createElement("span");
+  span.className = "status-pill " + cls;
+  span.textContent = text;
+  return span;
+ }
+
+ function syncAllViews() {
+  const mode = modeSelect ? modeSelect.value : "deny";
+  for (const btn of modeButtons) {
+   const active = btn.dataset.mode === mode;
+   btn.classList.toggle("is-active", active);
+   btn.setAttribute("aria-pressed", active ? "true" : "false");
+  }
+  if (allowWarning) allowWarning.hidden = mode !== "allow";
+
+  const appState = parseAppRules(appsArea ? appsArea.value : "");
+  if (appListEl && appEmptyEl) {
+   appListEl.replaceChildren();
+   for (const item of appState.rows) {
+    const li = document.createElement("li");
+    li.className = "app-chip";
+    const main = document.createElement("div");
+    main.className = "chip-main";
+    const nameEl = document.createElement("strong");
+    nameEl.textContent = item.exe;
+    const modeTag = makeBadge(mode === "allow" ? "Cho phép" : "Chặn", mode === "allow" ? "pill-allow" : "pill-deny");
+    const hashEl = document.createElement("code");
+    hashEl.className = "chip-hash";
+    hashEl.title = item.sha;
+    hashEl.textContent = "SHA-256 " + item.sha.slice(0, 12) + "…";
+    main.append(nameEl, modeTag, hashEl);
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "chip-remove";
+    rm.textContent = "× Xóa";
+    rm.addEventListener("click", () => {
+     const next = parseAppRules(appsArea.value).rows.filter(r => !(r.exe === item.exe && r.sha === item.sha));
+     writeAppRules(next);
+     syncAllViews();
+    });
+    li.append(main, rm);
+    appListEl.append(li);
+   }
+   appEmptyEl.hidden = appState.rows.length > 0;
+  }
+
+  const groupStates = {};
+  for (const key of ["study", "games"]) {
+   const parsed = parseGroupEntries(groupAreas[key] ? groupAreas[key].value : "");
+   groupStates[key] = parsed;
+   const card = form.querySelector('.group-card[data-group="' + key + '"]');
+   if (!card) continue;
+   const countEl = card.querySelector(".group-count");
+   const listEl = card.querySelector(".group-chip-list");
+   const emptyEl = card.querySelector(".group-empty");
+   const uniqueNames = new Set(parsed.rows.map(r => r.exe));
+   if (countEl) countEl.textContent = uniqueNames.size + " ứng dụng";
+   if (listEl && emptyEl) {
+    listEl.replaceChildren();
+    for (const item of parsed.rows) {
+     const li = document.createElement("li");
+     li.className = "app-chip";
+     const main = document.createElement("div");
+     main.className = "chip-main";
+     const nameEl = document.createElement("strong");
+     nameEl.textContent = item.exe;
+     const badge = item.sha
+      ? makeBadge("SHA-256 " + item.sha.slice(0, 8) + "… · chống đổi tên", "pill-" + key)
+      : makeBadge("Chỉ theo tên", "pill-muted");
+     main.append(nameEl, badge);
+     const rm = document.createElement("button");
+     rm.type = "button";
+     rm.className = "chip-remove";
+     rm.textContent = "× Xóa";
+     rm.addEventListener("click", () => {
+      const next = parseGroupEntries(groupAreas[key].value).rows.filter(r => !(r.exe === item.exe && r.sha === item.sha));
+      writeGroupEntries(key, next);
+      syncAllViews();
+     });
+     li.append(main, rm);
+     listEl.append(li);
+    }
+    emptyEl.hidden = parsed.rows.length > 0;
+   }
+  }
+
+  const appHashes = new Set(appState.rows.map(r => r.sha));
+  const groupMatch = (key, exe, sha) => groupStates[key].rows.some(r => (r.sha && r.sha === sha) || r.exe === exe);
+  const query = seenSearch ? seenSearch.value.trim().toLowerCase() : "";
+  const activeFilterBtn = seenFilters.find(b => b.classList.contains("is-active"));
+  const activeFilter = activeFilterBtn ? activeFilterBtn.dataset.filter : "all";
+  let visibleCount = 0;
+
+  for (const card of seenCards) {
+   const exe = (card.dataset.exe || "").toLowerCase();
+   const orig = (card.dataset.orig || "").toLowerCase();
+   const sha = (card.dataset.hash || "").toLowerCase();
+   const renamed = card.dataset.renamed === "1";
+   const inMainList = appHashes.has(sha);
+   const inStudy = groupMatch("study", exe, sha);
+   const inGames = groupMatch("games", exe, sha);
+
+   const badgesEl = card.querySelector(".seen-app-badges");
+   if (badgesEl) {
+    badgesEl.replaceChildren();
+    if (inMainList) badgesEl.append(makeBadge(mode === "allow" ? "Cho phép" : "Đang chặn", mode === "allow" ? "pill-allow" : "pill-deny"));
+    if (inStudy) badgesEl.append(makeBadge("Học tập", "pill-study"));
+    if (inGames) badgesEl.append(makeBadge("Trò chơi", "pill-games"));
+   }
+   const pickBtn = card.querySelector(".seen-app-pick");
+   if (pickBtn) {
+    pickBtn.classList.toggle("is-selected", inMainList);
+    pickBtn.textContent = inMainList
+     ? (mode === "allow" ? "✓ Đang cho phép" : "✓ Đang chặn")
+     : (mode === "allow" ? "+ Cho phép" : "+ Chặn");
+   }
+   for (const grpBtn of card.querySelectorAll(".seen-app-group")) {
+    const g = grpBtn.dataset.group;
+    const isIn = g === "study" ? inStudy : inGames;
+    grpBtn.classList.toggle("is-selected", isIn);
+    grpBtn.textContent = (isIn ? "✓ " : "+ ") + groupLabels[g];
+   }
+
+   const textHit = !query || exe.includes(query) || orig.includes(query) || sha.includes(query);
+   const filterHit = activeFilter === "all"
+    || (activeFilter === "renamed" && renamed)
+    || (activeFilter === "unassigned" && !inMainList && !inStudy && !inGames);
+   const show = textHit && filterHit;
+   card.hidden = !show;
+   if (show) visibleCount++;
+  }
+  if (seenEmptyEl) seenEmptyEl.hidden = visibleCount > 0 || !seenCards.length;
+ }
+
+ function upsertMainApp(exeName, sha, noteEl) {
+  const exe = exeName.toLowerCase();
+  const parsed = parseAppRules(appsArea.value);
+  if (parsed.rows.some(r => r.sha === sha)) {
+   if (noteEl) noteEl.textContent = "Mã SHA-256 của " + exe + " đã có trong danh sách.";
+   return false;
+  }
+  parsed.rows.push({ exe, sha });
+  writeAppRules(parsed.rows);
+  syncAllViews();
+  return true;
+ }
+
+ function upsertGroupApp(targetGroup, exeName, sha, noteEl) {
+  const exe = exeName.toLowerCase();
+  const otherGroup = targetGroup === "study" ? "games" : "study";
+  const otherParsed = parseGroupEntries(groupAreas[otherGroup].value);
+  const removedFromOther = otherParsed.rows.some(r => r.exe === exe || (sha && r.sha === sha));
+  if (removedFromOther) {
+   writeGroupEntries(otherGroup, otherParsed.rows.filter(r => !(r.exe === exe || (sha && r.sha === sha))));
+  }
+  const parsed = parseGroupEntries(groupAreas[targetGroup].value);
+  const withoutSame = parsed.rows.filter(r => !(r.exe === exe && !r.sha));
+  if (withoutSame.some(r => (sha && r.sha === sha) || (r.exe === exe && (!sha || r.sha === sha)))) {
+   if (noteEl) noteEl.textContent = exe + " đã nằm trong nhóm " + groupLabels[targetGroup] + ".";
+   syncAllViews();
+   return false;
+  }
+  if (new Set(withoutSame.map(r => r.exe)).size >= 32) {
+   if (noteEl) noteEl.textContent = "Mỗi nhóm tối đa 32 ứng dụng.";
+   return false;
+  }
+  withoutSame.push({ exe, sha: sha || "" });
+  writeGroupEntries(targetGroup, withoutSame);
+  syncAllViews();
+  if (noteEl) {
+   const movedNote = removedFromOther ? " (đã chuyển từ nhóm " + groupLabels[otherGroup] + ")" : "";
+   noteEl.textContent = "Đã thêm " + exe + " vào nhóm " + groupLabels[targetGroup] + movedNote + ". Bấm Lưu chính sách để áp dụng.";
+  }
+  return true;
+ }
+
+ for (const btn of modeButtons) {
+  btn.addEventListener("click", () => {
+   if (modeSelect) modeSelect.value = btn.dataset.mode;
+   syncAllViews();
+  });
+ }
+ if (appsArea) appsArea.addEventListener("input", syncAllViews);
+ for (const area of Object.values(groupAreas)) {
+  if (area) area.addEventListener("input", syncAllViews);
+ }
+ if (seenSearch) seenSearch.addEventListener("input", syncAllViews);
+ for (const fbtn of seenFilters) {
+  fbtn.addEventListener("click", () => {
+   for (const b of seenFilters) b.classList.remove("is-active");
+   fbtn.classList.add("is-active");
+   syncAllViews();
+  });
+ }
+
+ for (const preset of form.querySelectorAll(".preset-btn")) {
+  preset.addEventListener("click", () => {
+   const card = preset.closest(".group-card");
+   const g = card ? card.dataset.group : "";
+   const minInput = g ? form.elements[g + "_minutes"] : null;
+   if (minInput) minInput.value = preset.dataset.minutes;
+  });
+ }
+
+ for (const picker of form.querySelectorAll(".hash-file")) {
+  picker.addEventListener("change", async () => {
+   const files = [...(picker.files || [])];
+   const note = picker.closest("label").querySelector("output");
+   const targetGroup = picker.dataset.group || "";
+   if (!files.length) return;
+   let added = 0, lastErr = "";
+   for (const file of files) {
+    if (!isValidExe(file.name)) {
+     lastErr = "Chọn một tệp .exe hợp lệ (" + file.name + ").";
+     continue;
+    }
+    try {
+     note.textContent = "Đang tính SHA-256 cho " + file.name + "…";
+     const hash = await computeExeSha256(file, pct => {
+      note.textContent = "Đang tính SHA-256 " + file.name + " (" + pct + "%)…";
+     });
+     if (targetGroup) {
+      if (upsertGroupApp(targetGroup, file.name, hash, note)) added++;
+     } else {
+      if (upsertMainApp(file.name, hash, note)) added++;
+     }
+    } catch {
+     lastErr = "Chưa tính được mã cho " + file.name + ". Có thể chọn từ 'Ứng dụng đã thấy'.";
+    }
+   }
+   picker.value = "";
+   if (lastErr && !added) {
+    note.textContent = lastErr;
+   } else if (added > 1 || (!targetGroup && added === 1)) {
+    note.textContent = "Đã thêm " + added + " tệp" + (targetGroup ? " vào nhóm " + groupLabels[targetGroup] : "") + ". Bấm Lưu chính sách để áp dụng.";
+   }
+  });
+ }
+
+ for (const btn of form.querySelectorAll(".seen-app-pick")) {
+  btn.addEventListener("click", () => {
+   const appName = btn.dataset.appName;
+   const appHash = btn.dataset.appHash;
+   const parsed = parseAppRules(appsArea.value);
+   const exists = parsed.rows.some(r => r.sha === appHash);
+   if (exists) {
+    writeAppRules(parsed.rows.filter(r => r.sha !== appHash));
+    syncAllViews();
+    if (seenStatusEl) seenStatusEl.textContent = "Đã bỏ " + appName + " khỏi danh sách. Bấm Lưu chính sách để áp dụng.";
+   } else {
+    upsertMainApp(appName, appHash, seenStatusEl);
+    if (seenStatusEl) seenStatusEl.textContent = "Đã thêm " + appName + " (" + appHash.slice(0, 12) + "…). Bấm Lưu chính sách để áp dụng.";
+   }
+  });
+ }
+
+ for (const btn of form.querySelectorAll(".seen-app-group")) {
+  btn.addEventListener("click", () => {
+   const g = btn.dataset.group;
+   const appName = btn.dataset.appName;
+   const appHash = btn.dataset.appHash;
+   const parsed = parseGroupEntries(groupAreas[g].value);
+   const exists = parsed.rows.some(r => (r.sha && r.sha === appHash) || r.exe === appName.toLowerCase());
+   if (exists) {
+    writeGroupEntries(g, parsed.rows.filter(r => !(r.exe === appName.toLowerCase() || (r.sha && r.sha === appHash))));
+    syncAllViews();
+    if (seenStatusEl) seenStatusEl.textContent = "Đã bỏ " + appName + " khỏi nhóm " + groupLabels[g] + ".";
+   } else {
+    upsertGroupApp(g, appName, appHash, seenStatusEl);
+   }
+  });
+ }
+
+ form.addEventListener("submit", event => {
+  if (guardErrorEl) {
+   guardErrorEl.hidden = true;
+   guardErrorEl.textContent = "";
+  }
+  const appCheck = parseAppRules(appsArea ? appsArea.value : "");
+  if (appCheck.invalid.length) {
+   event.preventDefault();
+   showTab("apps");
+   const det = appsArea.closest("details");
+   if (det) det.open = true;
+   if (guardErrorEl) {
+    guardErrorEl.textContent = "Danh sách ứng dụng có dòng chưa đúng dạng 'tên.exe SHA-256': " + appCheck.invalid[0];
+    guardErrorEl.hidden = false;
+   }
+   appsArea.focus();
+   return;
+  }
+  for (const key of ["study", "games"]) {
+   const area = groupAreas[key];
+   const check = parseGroupEntries(area ? area.value : "");
+   if (check.invalid.length) {
+    event.preventDefault();
+    showTab("groups");
+    const det = area.closest("details");
+    if (det) det.open = true;
+    if (guardErrorEl) {
+     guardErrorEl.textContent = "Nhóm " + groupLabels[key] + " có mục chưa hợp lệ (cần tên.exe hoặc tên.exe SHA-256): " + check.invalid[0];
+     guardErrorEl.hidden = false;
+    }
+    area.focus();
+    return;
+   }
+  }
+ });
+
+ syncAllViews();
+}
+
+for (const field of document.querySelectorAll(".week")) {
+ const select=field.querySelector("select"),raw=field.querySelector("textarea"),slots=field.querySelector(".slots");
+ const days=raw.value.trim().split(/\s+/).map(line=>line.split(""));
+ if(days.length!==7 || days.some(row=>row.length!==48))continue;
+ field.querySelector(".raw").hidden=true;
+ function draw(){slots.replaceChildren();const row=days[Number(select.value)];
+ row.forEach((bit,i)=>{const label=document.createElement("label"),box=document.createElement("input");
+ box.type="checkbox";box.checked=bit==="1";
+ box.onchange=()=>{row[i]=box.checked?"1":"0";raw.value=days.map(day=>day.join("")).join("\n")};
+ label.append(box, String(Math.floor(i/2)).padStart(2,"0")+":"+(i%2?"30":"00"));slots.append(label)})}
+ for (const fillBtn of field.querySelectorAll(".slot-fill")) {
+  fillBtn.addEventListener("click", () => {
+   const idx = Number(select.value);
+   const bit = fillBtn.dataset.fill === "1" ? "1" : "0";
+   days[idx] = Array(48).fill(bit);
+   raw.value = days.map(day => day.join("")).join("\n");
+   draw();
+  });
+ }
+ select.onchange=draw;draw()
+}
+</script>
+{% endblock %}

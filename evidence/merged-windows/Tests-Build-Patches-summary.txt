@@ -1,0 +1,6 @@
+Tổng hợp kết quả kiểm thử và build (không phải stdout mới được tạo trên Windows).
+Windows lượt đầu: 193 tests, 210.097 s, errors=1, skipped=1 (fake Tray thiếu fg_hash_lock). Log gốc Tests-Merged-Windows-initial.txt.
+Sau sửa fixture test_f34_f35_retention_erase.py: 193 tests, 152.758 s, OK (skipped=1) = 192 đạt, 1 bỏ qua. Log gốc Tests-Merged-Windows-final.txt.
+Theo kết quả người thử trong hội thoại, chạy riêng test_phase1_fixes.py khi có Node: 8/8, 0.175 s, gồm test SHA-256 JavaScript đã bỏ qua. Tổng 193/193 test phân biệt đạt qua hai lượt; không có log riêng lượt 8/8 trong bộ tệp đầu vào.
+Build Windows theo kết quả người thử: OGKAgent.exe 6205604 bytes, OGKService.exe 6206131 bytes; không có exe được cung cấp trong các ZIP nguồn.
+Hai bản vá đóng gói và TLS thêm 4 test cấu trúc: 197 hàm test hiện có. 4/4 test bổ sung chạy tại môi trường đóng gói; chưa chạy toàn bộ 197 trên Windows. Ghép lại TLS thành công theo xác nhận người thử với OGK_DATA được đặt tường minh.

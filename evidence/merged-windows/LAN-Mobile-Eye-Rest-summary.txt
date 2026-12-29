@@ -1,0 +1,3 @@
+Tổng hợp kết quả/ảnh người thử cung cấp.
+20-20-20: tùy chọn bật; Tray hiển thị thông báo nhìn xa khoảng 6 m trong 20 giây; đồng hồ còn 93:36, đã dùng 26/120 phút. Đạt hiển thị thông báo thực tế; không đo chính xác độ trễ 20 phút.
+LAN: Server lắng nghe HTTPS trên IPv4 Wi-Fi 192.168.31.7:8444; điện thoại mở Dashboard thành công, hiển thị một hồ sơ/một thiết bị và các nút điều khiển. Agent ở trạng thái dừng; không kiểm chứng thực thi lệnh qua LAN, pin TLS phía Agent, hay đo độ trễ. Truy cập HTTPS không tự chứng minh điện thoại đã xác minh chuỗi tin cậy chứng chỉ tự ký.

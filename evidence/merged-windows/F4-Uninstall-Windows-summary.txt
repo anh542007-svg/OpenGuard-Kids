@@ -1,0 +1,5 @@
+Tổng hợp kết quả người thử cung cấp trong hội thoại, không phải log tự chạy tại môi trường đóng gói.
+Mật khẩu sai: HTTP 401 Unauthorized; script từ chối gỡ; Service Running; identity.bin=True; cache.db=True. NRPT chưa bật ở lượt này, không kiểm chứng bảo toàn NRPT khi sai mật khẩu.
+Mật khẩu đúng: trước gỡ có NRPT Namespace {.}, NameServers=127.0.0.1, Comment=OGK-Web-Session-v1. Script xác thực phụ huynh và thu hồi thiết bị; dừng Service; tự khôi phục DNS/chính sách trình duyệt; hoàn tất xóa dữ liệu cục bộ; [SC] DeleteService SUCCESS.
+Sau gỡ: SERVICE_EXISTS=False; INSTALL_DIR=False; DATA_DIR=False; OGK_NRPT_RULES=0.
+Ảnh F4-Uninstall-Audit.png xác nhận yêu cầu gỡ tại máy, trạng thái từ đang ghép sang đã ngắt ghép, chờ xác nhận xóa cache tại thời điểm audit. Không xác nhận trạng thái biên nhận cuối hoặc truy cập Internet thực tế sau gỡ. Không xóa dữ liệu thủ công. Script không xóa mã nguồn, Server và các thư mục backup ProgramFiles -before-.

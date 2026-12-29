@@ -1,0 +1,49 @@
+\section{M1 -- Luồng gói tin DNS và quyết định lọc}
+\label{ch:m1}
+\subsection{Vị trí bộ lọc trong quá trình phân giải tên miền}
+Khi người dùng nhập địa chỉ website vào trình duyệt, hệ điều hành và trình duyệt quyết định có cần thực hiện truy vấn DNS mới hay không. Nếu chưa có dữ liệu phân giải trong cache hoặc không sử dụng cơ chế DNS khác, stub resolver của Windows chuyển truy vấn tới DNS Server đã cấu hình \cite{dns}. Trong mô hình OpenGuard Kids, DNS Server cục bộ là \code{127.0.0.1:53}; Agent lắng nghe yêu cầu UDP/TCP, chuẩn hóa tên miền, kiểm tra chính sách và tạo phản hồi trực tiếp hoặc chuyển tiếp đến upstream.
+
+Với tên miền không được phép, Agent trả lời theo quy tắc chặn mà không cần gửi truy vấn đến resolver ngoài. Với tên miền được phép, Agent gửi truy vấn đến upstream và chuyển kết quả trở lại cho ứng dụng. Những tên miền thuộc ngoại lệ bắt buộc được kiểm tra ưu tiên để giảm nguy cơ chặn nhầm tài nguyên trường học hoặc dịch vụ trợ giúp khẩn cấp. Nhánh SafeSearch có thể thay đổi đích phân giải tương ứng với các tên miền công cụ tìm kiếm đã biết.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=8mm and 6mm, >=Stealth, every node/.style={font=\small}, box/.style={draw=OGKblue,rounded corners=2pt,fill=OGKlight,align=center,minimum height=10mm,text width=25mm}]
+\node[box] (br) {Trình duyệt\\Windows};
+\node[box,right=of br] (stub) {Stub resolver};
+\node[box,right=of stub] (dns) {DNS proxy\\127.0.0.1:53};
+\node[box,below=of dns] (rule) {Luật miền\\và phân loại};
+\node[box,right=of dns] (out) {DNS upstream};
+\node[box,below=of stub] (deny) {Phản hồi\\NXDOMAIN};
+\draw[->,thick] (br)--(stub); \draw[->,thick] (stub)--(dns);
+\draw[->,thick] (dns)--(rule); \draw[->,thick] (rule) -| node[pos=.30,below]{\scriptsize cho phép} (out);
+\draw[->,thick] (rule)-- node[above,sloped]{\scriptsize chặn} (deny);
+\draw[->,thick] (out) to[bend left=29] node[above]{\scriptsize phản hồi} (dns);
+\draw[->,thick] (deny) to[bend left=24] (stub);
+\end{tikzpicture}
+\caption{Đường đi của một truy vấn DNS và hai nhánh quyết định chính.}\label{fig:m1flow}
+\end{figure}
+
+\subsection{Trình tự đánh giá chính sách}
+Quy trình đánh giá cần xét các ngoại lệ an toàn trước khi áp dụng quy tắc chặn rộng hơn. Tên miền được đưa về dạng chuẩn để so khớp chính xác hoặc bao gồm miền con; quy tắc cá nhân do phụ huynh phê duyệt có thể ghi đè quyết định phân loại mặc định trong phạm vi được cho phép. Tập phân loại gồm các nhóm giáo dục, giải trí, mạng xã hội, trò chơi, không phù hợp lứa tuổi và chưa phân loại. Các chính sách theo chế độ có thể cho phép một tên miền ở chế độ thông thường nhưng chặn khi chuyển sang thời gian học.
+
+Trong hệ thống thực tế, hoạt động của DNS chịu ảnh hưởng bởi cache trình duyệt, kết nối HTTPS đã mở, cấu hình DoH và VPN. Vì vậy, kết quả phân giải một tên miền thành NXDOMAIN là bằng chứng có giá trị cho nhánh DNS mới, nhưng không chứng minh ngay rằng mọi phiên TCP/TLS đã thiết lập trước đó đều bị ngắt. Tài liệu M3 phân tích các trường hợp bypass không đi qua đường resolver này.
+
+\subsection{Phản hồi DNS quan sát trên đường truyền}
+Phản hồi NXDOMAIN có mã RCODE bằng 3, tương ứng tên miền được trả lời là không tồn tại theo góc nhìn của resolver đang được sử dụng. Khi website cần chặn được hỏi trực tiếp tại \code{127.0.0.1}, kết quả kiểm thử trước đây cho thấy thông báo \code{Non-existent domain}. Trong khi đó, truy vấn cùng tên miền qua resolver công khai có thể trả IP; khác biệt này xuất phát từ chính sách Agent, không phải tên miền toàn cầu thực sự không tồn tại.
+
+Đối với SafeSearch, truy vấn \code{nslookup -type=A www.google.com 127.0.0.1} trả địa chỉ \code{216.239.38.120}, trùng với kết quả phân giải qua Windows. Truy vấn \code{www.chess.com} qua DNS proxy trả NXDOMAIN. Hình~\ref{fig:f2_safesearch} xác nhận chế độ lọc SafeSearch được bật và không thể thay đổi trên Edge InPrivate. Kết quả áp dụng cho đường DNS được kiểm thử. Ở phiên bản hoàn thiện, cơ chế cưỡng chế SafeSearch trên DNS proxy được mở rộng bổ sung cho Bing và DuckDuckGo, đã được kiểm chứng trong bộ 228 kiểm thử tự động trên Windows.
+
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.88\linewidth]{assets/f2_safesearch.png}
+\caption{Cưỡng chế SafeSearch: chế độ lọc được bật và khóa quyền thay đổi.}\label{fig:f2_safesearch}
+\end{figure}
+\FloatBarrier
+
+\subsection{Minh chứng Wireshark trên Windows}
+Ảnh bắt gói trong hình~\ref{fig:m1wireshark} được chụp trên loopback khi truy vấn \code{www.chess.com}. Gói truy vấn loại A và gói phản hồi của bộ lọc được quan sát liên tiếp; gói phản hồi chứa \code{No such name (3)}. Trong lần quan sát này còn có truy vấn loại AAAA và phản hồi tương ứng. Đây là bằng chứng từ gói tin thật, không phải ảnh dựng minh họa.
+\begin{figure}[htbp]\centering\includegraphics[width=.98\linewidth]{assets/m1_wireshark_nxdomain.png}\caption{Ảnh Wireshark: Agent trả NXDOMAIN cho truy vấn tên miền thuộc nhóm trò chơi.}\label{fig:m1wireshark}\end{figure}
+
+Thời gian phản hồi hiển thị cho một cặp gói trong ảnh khoảng 2,81 ms. Đây là thời gian của một giao dịch cụ thể, không thay thế số liệu p50/p95 với 30 mẫu ở M4.
+
+\subsection{Kết luận M1}
+Mã nguồn và ảnh bắt gói xác nhận tồn tại DNS proxy cục bộ có thể trả phản hồi chặn trước khi chuyển tiếp truy vấn ra bên ngoài. Cơ chế này đáp ứng mục tiêu điều khiển ở lớp phân giải tên miền, trong khi các kết nối không đi qua resolver cục bộ là ranh giới được công bố rõ. Sự phân biệt giữa quyết định DNS, phản hồi HTTP và khả năng sử dụng website là điều kiện quan trọng để đọc chính xác các kết quả M3.

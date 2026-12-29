@@ -1,0 +1,29 @@
+Tổng hợp đầu ra PowerShell do người thử gửi trong hội thoại; không phải log tự động mới chạy.
+
+ONLINE (Windows Service; hồ sơ thử độc lập)
+BEFORE: child=1 device=1 event_log=797 audit=5 event_receipt=797 device_app=11
+pairing=0 pending=0 family_task=0 clock_warning=0 child_request=0 child_view=0 device_stop=0 wipe_receipt=0
+LOCAL_CACHE=True LOCAL_IDENTITY=True LOCAL_TRAY_TOKEN=True
+AFTER: child=0 device=0 event_log=0 audit=1 event_receipt=0 device_app=0
+pairing=0 pending=0 family_task=0 clock_warning=0 child_request=0 child_view=0 device_stop=0 wipe_receipt=0 AUDIT_CHILD_LINKS=0
+LOCAL_CACHE=False LOCAL_IDENTITY=False LOCAL_TRAY_TOKEN=False LOCAL_WIPE_MARKER=False
+Service=Stopped; không xóa file thủ công.
+
+OFFLINE (Windows Service; Server và Agent cùng máy, dừng Service để mô phỏng ngoại tuyến)
+BASELINE: child=1 device=1 event_log=24 audit=6 event_receipt=24 device_app=8 wipe_receipt=0
+LOCAL_CACHE=True LOCAL_IDENTITY=True LOCAL_TRAY_TOKEN=True Service=Running
+AFTER STOP: LOCAL_CACHE=True LOCAL_IDENTITY=True LOCAL_TRAY_TOKEN=True Service=Stopped
+AFTER DELETE: child=0 device=0 event_log=0 audit=2 event_receipt=0 device_app=0 wipe_receipt=1
+LOCAL_CACHE=True LOCAL_IDENTITY=True LOCAL_TRAY_TOKEN=True Service=Stopped
+Dashboard: Còn 1 thiết bị chưa xác nhận xóa bộ đệm.
+AFTER RECONNECT (Start-Service, mở Tray):
+OGK TRAY: Lỗi nhịp tim dự phòng: TimeoutError: timed out
+LOCAL_CACHE=False LOCAL_IDENTITY=False LOCAL_TRAY_TOKEN=False LOCAL_WIPE_MARKER=False
+Service=Stopped
+child=0 device=0 event_log=0 event_receipt=0 device_app=0 wipe_receipt=0
+Dashboard: không còn thông báo chờ xóa.
+BACKUP INVENTORY (.lab, lọc tên sqlite3/bak/backup/old):
+server.sqlite3 425984
+server.sqlite3-shm 32768
+server.sqlite3-wal 8272
+Không thấy backup phù hợp bộ lọc; không phải phép thử tạo rồi xóa backup, không chứng minh xóa pháp y toàn bộ byte trên đĩa.

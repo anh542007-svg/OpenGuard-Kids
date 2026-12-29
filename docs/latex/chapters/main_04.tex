@@ -1,0 +1,26 @@
+\section{Phương pháp kiểm thử}
+\label{ch:method}
+\subsection{Thiết kế thực nghiệm}
+Đánh giá OpenGuard Kids dựa trên sự kết hợp của thử nghiệm tự động, tương tác trực tiếp trên hệ thống và quan sát giao thức mạng. Mỗi phép thử đối chiếu đầu ra thực tế với tiêu chí nghiệm thu. Các thống kê hiệu năng được tính từ dữ liệu CSV.
+
+Kiểm thử đơn vị, tích hợp và Windows Service có phạm vi riêng. Số liệu trước hợp nhất được giữ nguyên; kiểm thử bổ sung tập trung vào cơ chế thay đổi hoặc tiêu chí chưa đủ minh chứng.
+
+\subsection{Bộ kiểm thử chức năng}
+Kiểm thử F1 dùng chính sách quota ngắn để đo thời điểm hết hạn, sau đó đo khóa ngoài lịch. Phép đo 60 phút được đối chiếu với đồng hồ bấm giờ; các thao tác khóa màn hình và nhàn rỗi trên năm phút được ghi riêng vì đó là điều kiện không tính thời gian. Các mốc cảnh báo và thời gian ân hạn được đo và đối chiếu với giao diện. Thử chỉnh đồng hồ so sánh giá trị quota, thông tin thời gian Server và sự kiện cảnh báo trước/sau khi chỉnh lùi ba giờ. Với ngân sách nhóm, đối chiếu bộ đếm cục bộ, ứng dụng foreground và sự biến mất của tiến trình khi hết hạn hoặc mở lại.
+
+Kiểm tra F2 bắt đầu từ ứng dụng: tên tiến trình, đường dẫn tệp thực thi, trường hợp đổi tên nhưng giữ nguyên SHA-256, kết thúc tiến trình và hiển thị lý do. Phép thử DNS sử dụng tập 50 miền an toàn dự kiến bị chặn, 20 miền giáo dục dự kiến được cho phép; đối chiếu phân loại và kiểm tra SafeSearch bằng truy vấn DNS lẫn trình duyệt. Cần phân biệt chặn một phiên duyệt mới với các kết nối HTTPS đã thiết lập trước đó; hai tình huống không tương đương về mặt mạng.
+
+F3 yêu cầu đối chiếu trường dữ liệu, quyền xem báo cáo, thời hạn lưu 90 ngày, xóa thông tin trên Server và xác nhận xóa cache Agent. Kiểm thử tích hợp dùng cơ sở dữ liệu riêng; nghiệm thu đầu-cuối dùng hồ sơ thử độc lập với các hồ sơ đối chứng. Trong kịch bản Agent offline, phải kiểm tra cả trạng thái yêu cầu xóa chờ xử lý và biên nhận sau khi thiết bị kết nối lại.
+
+F4 kiểm tra số lượng hồ sơ và thiết bị, thời gian áp dụng cấu hình từ Dashboard và độ trễ lệnh khẩn, tính hợp lệ của chữ ký chính sách và nhật ký kiểm toán. F5 dùng các kiểm thử âm tính: đăng nhập sai nhiều lần, gửi yêu cầu ghi không có CSRF token, sử dụng chứng chỉ khác, sửa token, truy cập tài nguyên ngoài phạm vi sở hữu và thao tác vào thư mục Agent bằng tài khoản Windows không có quyền quản trị.
+
+\subsection{Đo hiệu năng và khả năng chịu lỗi}
+Bộ đo M4 thực hiện ít nhất 30 mẫu mỗi chỉ số và lưu dữ liệu đủ để tính trung vị (p50) và phân vị thứ 95 (p95). Các chỉ số gồm CPU/RAM khi rảnh và có tải, thời gian phân giải DNS trực tiếp so với qua Agent, và thời gian từ khi phụ huynh lưu chính sách đến lúc máy trẻ xác nhận phiên bản mới. Các phép đo dùng cùng cấu hình và xác định mốc bắt đầu/kết thúc theo trạng thái quan sát.
+
+M5 sử dụng ba kiểu lỗi độc lập: mất kết nối mạng, Server ngừng hoạt động, và tiến trình Agent bị kết thúc. Mỗi kịch bản đo thời gian gián đoạn/phục hồi và đối chiếu hành vi thực tế với hành vi mong đợi. Phép thử gửi bù đối chiếu khóa sự kiện trong bộ đệm và trên Server.
+
+\subsection{Các mức độ xác nhận}
+Báo cáo sử dụng cách diễn đạt nhất quán: \textit{đã xác nhận bằng đầu ra Windows} nếu có log/ảnh độc lập; \textit{đã quan sát thủ công} nếu có mô tả thao tác nhưng thiếu toàn bộ tệp đo; \textit{có triển khai trong mã nguồn} nếu chỉ xác định được hàm hoặc đường xử lý; và \textit{chưa kiểm thử} nếu chưa thực hiện tác vụ. Phân biệt này đặc biệt cần thiết với các bài vượt lọc M3: cổng TCP mở không chứng minh truy vấn DoT thành công, còn HTTP 403 từ CDN không chứng minh người dùng truy cập được ứng dụng đích.
+
+\subsection{Bảo vệ dữ liệu thử nghiệm}
+Các dữ liệu sử dụng trong thí nghiệm phải là tên miền công khai an toàn, hồ sơ gia đình giả lập và tài khoản được phép kiểm tra. Không thu thập thông tin trẻ em thật, không thử nội dung người lớn thật, không phát tán mật khẩu/token từ dữ liệu gốc. Khi cần chia sẻ log ra báo cáo, thông tin nhạy cảm và đường dẫn cá nhân có thể được rút gọn mà không làm thay đổi kết quả thống kê. Toàn bộ thao tác phá hủy dữ liệu phải khoanh vùng rõ thư mục thử và kiểm tra trước/sau bằng lệnh đọc-only.

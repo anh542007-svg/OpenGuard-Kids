@@ -1,0 +1,139 @@
+test_cache_restart (test_agent3.AgentRules.test_cache_restart) ... ok
+test_clock_rollback (test_agent3.AgentRules.test_clock_rollback) ... ok
+test_dns_wire_response (test_agent3.AgentRules.test_dns_wire_response) ... ok
+test_domains (test_agent3.AgentRules.test_domains) ... ok
+test_idle_and_suspend (test_agent3.AgentRules.test_idle_and_suspend) ... ok
+test_immutable_exemption (test_agent3.AgentRules.test_immutable_exemption) ... ok
+test_quota_grace (test_agent3.AgentRules.test_quota_grace) ... ok
+test_schedule (test_agent3.AgentRules.test_schedule) ... ok
+test_suffix_boundary (test_agent3.AgentRules.test_suffix_boundary) ... ok
+test_udp_and_tcp (test_agent3.AgentRules.test_udp_and_tcp) ... ok
+test_warning (test_agent3.AgentRules.test_warning) ... ok
+test_allowlist_does_not_enumerate_background (test_app_scan.AppScanTest.test_allowlist_does_not_enumerate_background) ... ok
+test_deny_only_explicit_names (test_app_scan.AppScanTest.test_deny_only_explicit_names) ... ok
+test_invalid_pids_not_in_candidate_set (test_app_scan.AppScanTest.test_invalid_pids_not_in_candidate_set) ... ok
+test_named_process_without_visible_window (test_app_scan.AppScanTest.test_named_process_without_visible_window) ... ok
+test_reject_invalid_pid (test_app_scan.AppScanTest.test_reject_invalid_pid) ... ok
+test_renamed_gui_process_still_candidate (test_app_scan.AppScanTest.test_renamed_gui_process_still_candidate) ... ok
+test_erasure_cascades (test_f31_event_store.F31.test_erasure_cascades) ... ok
+test_invalid_type_transaction_rolls_back (test_f31_event_store.F31.test_invalid_type_transaction_rolls_back) ... ok
+test_migration_preserves_reports_and_warning (test_f31_event_store.F31.test_migration_preserves_reports_and_warning) ... ok
+test_replay_existing_and_new (test_f31_event_store.F31.test_replay_existing_and_new) ... ok
+test_retention (test_f31_event_store.F31.test_retention) ... ok
+test_f41_f43_isolated_policies_and_tampering (test_f4_acceptance.F4Acceptance.test_f41_f43_isolated_policies_and_tampering) ... F4.1 profiles=2 devices=3 scoped_updates=2/2 untouched_sibling=1/1; F4.3 tampered_content=3/3 tampered_signature=3/3 wrong_device=1/1; command_target=1/3
+ok
+test_f44_policy_command_audit_and_child_view (test_f4_acceptance.F4Acceptance.test_f44_policy_command_audit_and_child_view) ... F4.4 audit policy=90->45, emergency_commands=3/3 actual_agent_apply_ack, duplicate_grant=0; parent_and_child_view=PASS; IP parent-only
+ok
+test_pause_expiry_and_audit (test_f4_bonus_pause_acceptance.BonusPause.test_pause_expiry_and_audit) ... F4_PAUSE_DURATION_SEC=7200; BEFORE_EXPIRY=TEMPORARY_ALLOW; AT_EXPIRY=BLOCK_AND_LOCK_RULE; APP_AND_GROUP_RULES_SUSPEND_RESUME=PASS; RESUME=PASS; STALE_VERSION=409; PAUSE_AUDIT=2/2; CHILD_AUDIT=PASS
+ok
+test_task_reward_once_and_audit (test_f4_bonus_pause_acceptance.BonusPause.test_task_reward_once_and_audit) ... F1_TASK_REWARD_MINUTES=15; PREMATURE_APPROVAL=409; DUPLICATE_REWARD=0; OVERRIDE_EVENTS=1; TASK_AUDIT=3/3; CHILD_FEEDBACK=PASS
+ok
+test_f51_password_lock_and_ip_limit (test_f5_auth_acceptance.F5AuthAcceptance.test_f51_password_lock_and_ip_limit) ... F5.1 scrypt N=32768 r=8 p=1 verifier=PASS; five failures lock; correct password rejected; lock_seconds_about=900; IP request 21=429
+ok
+test_f52_session_and_form_csrf (test_f5_auth_acceptance.F5AuthAcceptance.test_f52_session_and_form_csrf) ... F5.2 Secure HttpOnly SameSite=Lax; session TTL=43200; invalid CSRF parent=16/16 child=2/2; logout replay=401; expired session=401
+ok
+test_f53_tls_and_pin (test_f5_transport_access.SecurityAcceptance.test_f53_tls_and_pin) ... F5.3 TLS1.2=PASS TLS1.3=PASS TLS1.0/1.1=REJECTED correct_pin=PASS wrong_pin=REJECTED
+ok
+test_f54_tokens (test_f5_transport_access.SecurityAcceptance.test_f54_tokens) ... F5.4 access_TTL=900 refresh_TTL=2592000 hashed_credentials=3/3 wrong_device=401 expired_access=401 rotation=PASS old_tokens=401 revoked_access_refresh=401 wipe_receipt=PASS sibling=PASS expired_refresh=401
+ok
+test_f55_encryption (test_f5_transport_access.SecurityAcceptance.test_f55_encryption) ... F5.5 AES-GCM stored_fields=4/4 decrypt=4/4 altered_ciphertext_rejected=4/4 wrong_field_rejected=4/4 wrong_key_rejected=4/4 nonce_distinct=PASS env_key=PASS DPAPI=SOURCE_REVIEW_ONLY
+ok
+test_f56_ownership (test_f5_transport_access.SecurityAcceptance.test_f56_ownership) ... F5.6 cross_parent_rejected=18/18 child_role_rejected=3/3 admin_role_rejected=3/3 foreign_state_unchanged=PASS
+ok
+test_authenticator_setup_and_single_use_recovery (test_final.FinalIntegration.test_authenticator_setup_and_single_use_recovery) ... ok
+test_device_revocation_leaves_sibling_and_history (test_final.FinalIntegration.test_device_revocation_leaves_sibling_and_history) ... ok
+test_family_task_grants_once_and_title_is_encrypted (test_final.FinalIntegration.test_family_task_grants_once_and_title_is_encrypted) ... ok
+test_removed_sample_route_and_empty_real_dashboard (test_final.FinalIntegration.test_removed_sample_route_and_empty_real_dashboard) ... ok
+test_signed_pause_groups_and_live_version (test_final.FinalIntegration.test_signed_pause_groups_and_live_version) ... ok
+test_dns_ptr_and_consecutive_tcp_frames (test_final.FinalRules.test_dns_ptr_and_consecutive_tcp_frames) ... ok
+test_full_hour_monotonic_and_idle (test_final.FinalRules.test_full_hour_monotonic_and_idle) ... ok
+test_local_day_and_heat_totals (test_final.FinalRules.test_local_day_and_heat_totals) ... ok
+test_pause_expires_while_manual_lock_remains (test_final.FinalRules.test_pause_expires_while_manual_lock_remains) ... ok
+test_reboot_and_clock_continuity (test_final.FinalRules.test_reboot_and_clock_continuity) ... ok
+test_reset_demo_preserves_old_identity (test_final.FinalRules.test_reset_demo_preserves_old_identity) ... ok
+test_ring_includes_remainder (test_final.FinalRules.test_ring_includes_remainder) ... ok
+test_school_canary_and_suffix (test_final.FinalRules.test_school_canary_and_suffix) ... ok
+test_totp_standard_and_reused_steps (test_final.FinalRules.test_totp_standard_and_reused_steps) ... ok
+test_two_group_budgets (test_final.FinalRules.test_two_group_budgets) ... ok
+test_backup_threshold_boundary (test_heartbeat_fallback.BackupTests.test_backup_threshold_boundary) ... ok
+test_backup_wakes_ui_when_tk_timer_is_stalled (test_heartbeat_fallback.BackupTests.test_backup_wakes_ui_when_tk_timer_is_stalled) ... ok
+test_gap_over_two_seconds_sends_backup (test_heartbeat_fallback.BackupTests.test_gap_over_two_seconds_sends_backup) ... ok
+test_gui_recovery_relinquishes_backup (test_heartbeat_fallback.BackupTests.test_gui_recovery_relinquishes_backup) ... ok
+test_missing_icon_never_keeps_core_alive (test_heartbeat_fallback.BackupTests.test_missing_icon_never_keeps_core_alive) ... ok
+test_no_icon_does_not_wake_tk_or_keep_core_alive (test_heartbeat_fallback.BackupTests.test_no_icon_does_not_wake_tk_or_keep_core_alive) ... ok
+test_simulated_missing_icon_stops_core_within_watchdog (test_heartbeat_fallback.BackupTests.test_simulated_missing_icon_stops_core_within_watchdog) ... ok
+test_simulated_sixty_second_tk_stall_keeps_core_running (test_heartbeat_fallback.BackupTests.test_simulated_sixty_second_tk_stall_keeps_core_running) ... ok
+test_stale_ui_without_icon_does_not_beat (test_heartbeat_fallback.BackupTests.test_stale_ui_without_icon_does_not_beat) ... ok
+test_ui_is_healthy_no_duplicate_heartbeat (test_heartbeat_fallback.BackupTests.test_ui_is_healthy_no_duplicate_heartbeat) ... ok
+test_wake_failure_must_not_prevent_heartbeat (test_heartbeat_fallback.BackupTests.test_wake_failure_must_not_prevent_heartbeat) ... ok
+test_wall_clock_not_part_of_liveness (test_heartbeat_fallback.BackupTests.test_wall_clock_not_part_of_liveness) ... ok
+test_worker_can_close_without_running (test_heartbeat_fallback.BackupTests.test_worker_can_close_without_running) ... ok
+test_locked_help_keeps_navigation_in_help_site (test_lifecycle.Lifecycle.test_locked_help_keeps_navigation_in_help_site) ... ok
+test_rest_button_sends_request_without_opening_desktop (test_lifecycle.Lifecycle.test_rest_button_sends_request_without_opening_desktop) ... ok
+test_rollback_keeps_report_through_restart_and_restore (test_lifecycle.Lifecycle.test_rollback_keeps_report_through_restart_and_restore) ... ok
+test_nt2_metadata_validation (test_nt_acceptance.NTHttps.test_nt2_metadata_validation) ... NT2_INVALID_METADATA_REJECTED=6/6; ACCEPTED_METADATA=2/2
+ok
+test_nt3_appeal_audit (test_nt_acceptance.NTHttps.test_nt3_appeal_audit) ... NT3_APPEAL_DUPLICATE=0; SIGNED_POLICY_UPDATED=PASS; CHILD_FEEDBACK=PASS; F44_APPEAL_AUDIT=2/2
+ok
+test_nt4_core_domain_reason (test_nt_acceptance.NTLocal.test_nt4_core_domain_reason) ... NT4_CORE_REASON=PASS; tray rendering not tested; NT2_QUEUE_REGISTERED_DOMAIN=PASS
+ok
+test_nt6_exemption_priority (test_nt_acceptance.NTLocal.test_nt6_exemption_priority) ... NT6_DOMAIN_EXEMPTIONS=42/42; OS emergency calling not tested
+ok
+test_audit_received_before_and_after (test_revision.RevisionFlow.test_audit_received_before_and_after) ... ok
+test_blocked_sites_counts_and_csv (test_revision.RevisionFlow.test_blocked_sites_counts_and_csv) ... ok
+test_site_preview_ownership_and_signed_rule (test_revision.RevisionFlow.test_site_preview_ownership_and_signed_rule) ... ok
+test_edns_block_receipt_only_on_request (test_revision.RevisionRules.test_edns_block_receipt_only_on_request) ... ok
+test_idn_and_public_suffix (test_revision.RevisionRules.test_idn_and_public_suffix) ... ok
+test_inherited_policy_and_appeal (test_revision.RevisionRules.test_inherited_policy_and_appeal) ... ok
+test_lowering_quota_does_not_repeat_notices (test_revision.RevisionRules.test_lowering_quota_does_not_repeat_notices) ... ok
+test_receipt_survives_duplicate_and_restart (test_revision.RevisionRules.test_receipt_survives_duplicate_and_restart) ... ok
+test_unknown_and_protected (test_revision.RevisionRules.test_unknown_and_protected) ... ok
+test_warnings_after_time_reward (test_revision.RevisionRules.test_warnings_after_time_reward) ... ok
+test_child_requested_time_once (test_step2.LabFlow.test_child_requested_time_once) ... ok
+test_device_clock_warning_reaches_dashboard (test_step2.LabFlow.test_device_clock_warning_reaches_dashboard) ... ok
+test_domain_appeal_updates_signed_policy (test_step2.LabFlow.test_domain_appeal_updates_signed_policy) ... ok
+test_form_guards (test_step2.LabFlow.test_form_guards) ... ok
+test_live_commands_and_offline_replay (test_step2.LabFlow.test_live_commands_and_offline_replay) ... ok
+test_ownership_guard_and_admin_scope (test_step2.LabFlow.test_ownership_guard_and_admin_scope) ... ok
+test_pin_mismatch (test_step2.LabFlow.test_pin_mismatch) ... ok
+test_probe_entrypoint (test_step2.LabFlow.test_probe_entrypoint) ... ok
+test_request_from_locked_tray_requires_parent (test_step2.LabFlow.test_request_from_locked_tray_requires_parent) ... ok
+test_running_core_with_visible_tray_pulses (test_step2.LabFlow.test_running_core_with_visible_tray_pulses) ... DNS nguß╗ôn ─æ├ú kiß╗âm tra: [DNS cục bộ đã ẩn]
+ok
+test_shared_report_and_erasure (test_step2.LabFlow.test_shared_report_and_erasure) ... ok
+test_signed_policy_heartbeat_rotation_and_logout (test_step2.LabFlow.test_signed_policy_heartbeat_rotation_and_logout) ... ok
+test_stop_and_next_heartbeat_update_parent (test_step2.LabFlow.test_stop_and_next_heartbeat_update_parent) ... ok
+test_domain (test_step4.ReportRules.test_domain) ... ok
+test_encrypted_fields (test_step4.ReportRules.test_encrypted_fields) ... ok
+test_exe_name_only (test_step4.ReportRules.test_exe_name_only) ... ok
+test_foreground_durations (test_step4.ReportRules.test_foreground_durations) ... ok
+test_measure_percentile (test_step4.ReportRules.test_measure_percentile) ... ok
+test_pause (test_step4.ReportRules.test_pause) ... ok
+test_purge_removes_local_cache_before_ack (test_step4.ReportRules.test_purge_removes_local_cache_before_ack) ... ok
+test_report_format (test_step4.ReportRules.test_report_format) ... ok
+test_retention (test_step4.ReportRules.test_retention) ... ok
+test_upgrade_existing_v2 (test_step4.ReportRules.test_upgrade_existing_v2) ... ok
+test_icon_failure_stops_heartbeat (test_tray_threading.WindowsTrayIsolationTests.test_icon_failure_stops_heartbeat) ... ok
+test_native_click_is_queued_not_direct_ui_call (test_tray_threading.WindowsTrayIsolationTests.test_native_click_is_queued_not_direct_ui_call) ... ok
+test_native_timer_and_tk_interleaving_not_present (test_tray_threading.WindowsTrayIsolationTests.test_native_timer_and_tk_interleaving_not_present) ... ok
+test_nonlock_notification_does_not_create_event (test_tray_threading.WindowsTrayIsolationTests.test_nonlock_notification_does_not_create_event) ... ok
+test_unlock_clears_native_locked_state (test_tray_threading.WindowsTrayIsolationTests.test_unlock_clears_native_locked_state) ... ok
+test_windows_lock_notification_is_queued (test_tray_threading.WindowsTrayIsolationTests.test_windows_lock_notification_is_queued) ... ok
+test_boundaries_are_explicit (test_watchdog_recovery.TrayWatchdogTests.test_boundaries_are_explicit) ... ok
+test_normal_heartbeat (test_watchdog_recovery.TrayWatchdogTests.test_normal_heartbeat) ... ok
+test_old_five_second_ui_stall_does_not_kill_core (test_watchdog_recovery.TrayWatchdogTests.test_old_five_second_ui_stall_does_not_kill_core) ... ok
+test_real_lost_tray_still_stops_for_transparency (test_watchdog_recovery.TrayWatchdogTests.test_real_lost_tray_still_stops_for_transparency) ... ok
+test_short_windows_clock_change_stall_survives (test_watchdog_recovery.TrayWatchdogTests.test_short_windows_clock_change_stall_survives) ... ok
+test_startup_wait_without_tray (test_watchdog_recovery.TrayWatchdogTests.test_startup_wait_without_tray) ... ok
+test_browser_query_types_and_system_canary (test_web_route.WebRoute.test_browser_query_types_and_system_canary) ... ok
+test_switch_modes_on_same_running_resolver (test_web_route.WebRoute.test_switch_modes_on_same_running_resolver) ... ok
+test_immutable_school_allow_and_manual_subdomain_block (test_web_route_status.WebModeMatrix.test_immutable_school_allow_and_manual_subdomain_block) ... ok
+test_three_modes_have_distinct_web_decisions (test_web_route_status.WebModeMatrix.test_three_modes_have_distinct_web_decisions) ... ok
+test_canary_answer_means_windows_route_active (test_web_route_status.WindowsDnsPath.test_canary_answer_means_windows_route_active) ... ok
+test_failed_resolution_not_considered_active (test_web_route_status.WindowsDnsPath.test_failed_resolution_not_considered_active) ... ok
+test_incorrect_address_not_considered_active (test_web_route_status.WindowsDnsPath.test_incorrect_address_not_considered_active) ... ok
+
+----------------------------------------------------------------------
+Ran 119 tests in 121.234s
+
+OK

@@ -1,0 +1,4 @@
+Kết quả PowerShell do người thử cung cấp (lược bỏ định danh và đường dẫn cá nhân).
+Test-Path .lab/f3_schema_backup_v7 = False
+Hai bản sao lưu Agent được kiểm tra: WIPE_PENDING=0, WIPE_PENDING=0.
+Không xóa biên nhận lịch sử hoặc hai bản sao lưu Agent.

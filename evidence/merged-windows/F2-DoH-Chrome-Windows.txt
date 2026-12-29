@@ -1,0 +1,12 @@
+F2 – Đối phó DoH trên Chrome | Windows
+Nguồn: ảnh chrome://policy và đầu ra PowerShell do người thực hiện cung cấp. Lược bỏ dấu thời gian và đường dẫn cá nhân; giữ nguyên kết quả.
+Trước: DnsOverHttpsMode=secure; DnsOverHttpsTemplates=https://dns.google/dns-query{?dns}; Platform/Machine/Mandatory/OK.
+Hai giá trị DoH thử nghiệm được tạo thủ công và được xóa trước khi bật OGK; không phải phép thử ghi đè chính sách có sẵn.
+Sau: DnsOverHttpsMode=off; BuiltInDnsClientEnabled=false; Platform/Machine/Mandatory/OK. Chính sách LocalNetworkAccessAllowedForUrls không đổi.
+> nslookup use-application-dns.net 127.0.0.1
+*** localhost can't find use-application-dns.net: Non-existent domain
+> nslookup dns.google 127.0.0.1
+*** localhost can't find dns.google: Non-existent domain
+> nslookup cloudflare-dns.com 127.0.0.1
+*** localhost can't find cloudflare-dns.com: Non-existent domain
+Kết quả: chính sách Chrome và 3/3 truy vấn tới DNS OGK đạt. Không có phép thử tải website bằng Chrome trong lượt này. Không suy ra mọi DoH tùy chỉnh bị chặn.

@@ -1,0 +1,2 @@
+CREATE TABLE pending(id TEXT PRIMARY KEY, device_id TEXT NOT NULL REFERENCES device(id), action TEXT NOT NULL, stamp INTEGER NOT NULL);
+CREATE TABLE event_log(device_id TEXT NOT NULL REFERENCES device(id), batch_key TEXT NOT NULL, child_id INTEGER NOT NULL REFERENCES child(id), type TEXT NOT NULL, subject TEXT NOT NULL, duration_sec INTEGER NOT NULL, ts INTEGER NOT NULL, policy_id INTEGER NOT NULL, PRIMARY KEY(device_id,batch_key));

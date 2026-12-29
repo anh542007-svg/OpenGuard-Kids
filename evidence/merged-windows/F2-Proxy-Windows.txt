@@ -1,0 +1,21 @@
+F2 – Proxy HTTP(S) cục bộ | Windows
+Nguồn: ảnh Dashboard và đầu ra PowerShell do người thực hiện cung cấp. Trích các dòng liên quan, lược bỏ thời điểm và header CDN không cần thiết.
+Dashboard: proxy bật tại 127.0.0.1:18744; luật example.org/games.
+> Get-NetTCPConnection -LocalPort 18744 -State Listen
+LocalAddress 127.0.0.1 | LocalPort 18744 | State Listen
+> curl.exe -x http://127.0.0.1:18744 -i --max-time 20 http://example.org/games
+HTTP/1.0 403 Forbidden
+Server: OGK-Proxy
+OGK: Bi chan theo chinh sach gia dinh.
+> curl.exe -x http://127.0.0.1:18744 -I --max-time 20 http://example.org/
+HTTP/1.0 200 OK
+Server: OGK-Proxy
+> curl.exe -x http://127.0.0.1:18744 -I --max-time 20 https://example.org/
+HTTP/1.0 200 Connection Established
+Server: OGK-Proxy
+HTTP/1.1 200 OK
+> curl.exe -x http://127.0.0.1:18744 -I --max-time 20 https://www.chess.com/
+HTTP/1.0 403 Forbidden
+Server: OGK-Proxy
+curl: (7) CONNECT tunnel failed, response 403
+Kết quả: 4/4 tình huống đạt; cùng miền HTTP phân biệt đường dẫn, HTTPS CONNECT phân biệt miền. Không dùng -k. Chưa kiểm thử đóng cổng sau tắt trên Windows; test tự động bao phủ vòng đời. Không đo hiệu năng HTTP(S) proxy, không giải mã TLS, không lọc đường dẫn HTTPS, chỉ client cấu hình proxy.

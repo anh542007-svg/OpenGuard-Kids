@@ -1,0 +1,134 @@
+% hcmus-report-template.sty
+% Layout based on the unofficial "HCMUS-report-template" by Quan, Tran Hoang
+% (https://www.overleaf.com/latex/templates/hcmus-report-template/zyrhmsxynwqs).
+%
+% Usage:  \usepackage[english]{hcmus-report-template}     (default)
+%         \usepackage[vietnamese]{hcmus-report-template}
+% The option sets the main language: captions (Figure/Hình, Table/Bảng, Contents/Mục lục,
+% References/Tài liệu tham khảo), the date, and the cover, header and footer texts.
+% Vietnamese text can be typed directly in either mode.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hcmus-report-template}[2026/10/25 HCMUS report layout (English/Vietnamese)]
+
+% ---------- Options ----------
+\newif\ifhcmus@vietnamese
+\hcmus@vietnamesefalse
+\DeclareOption{english}{\hcmus@vietnamesefalse}
+\DeclareOption{vietnamese}{\hcmus@vietnamesetrue}
+\ProcessOptions\relax
+
+% ---------- Language and fonts ----------
+% T5 is the Vietnamese font encoding; making it the default lets Vietnamese names and
+% sentences appear anywhere, even in an English report.
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1,T5]{fontenc}
+\RequirePackage{lmodern}
+\ifhcmus@vietnamese
+  \RequirePackage[english,vietnamese]{babel}
+\else
+  \RequirePackage[vietnamese,english]{babel}
+\fi
+
+% ---------- Localised texts ----------
+\ifhcmus@vietnamese
+  \newcommand{\hcmusUniversity}{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}
+  \newcommand{\hcmusSchool}{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}
+  \newcommand{\hcmusFaculty}{KHOA CÔNG NGHỆ THÔNG TIN}
+  \newcommand{\hcmusFooter}{Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM}
+  \newcommand{\hcmusPage}{Trang}
+  \newcommand{\hcmusCourseLabel}{Môn học}
+  \newcommand{\hcmusStudentsLabel}{Sinh viên thực hiện}
+  \newcommand{\hcmusInstructorLabel}{Giảng viên hướng dẫn}
+  \newcommand{\hcmusDateLine}{\today}
+  \newcommand{\hcmusAckTitle}{Lời cảm ơn}
+  \newcommand{\hcmusTeamTitle}{Thông tin nhóm}
+\else
+  \newcommand{\hcmusUniversity}{VIETNAM NATIONAL UNIVERSITY, HO CHI MINH CITY}
+  \newcommand{\hcmusSchool}{UNIVERSITY OF SCIENCE}
+  \newcommand{\hcmusFaculty}{FACULTY OF INFORMATION TECHNOLOGY}
+  \newcommand{\hcmusFooter}{University of Science, VNU-HCM}
+  \newcommand{\hcmusPage}{Page}
+  \newcommand{\hcmusCourseLabel}{Course}
+  \newcommand{\hcmusStudentsLabel}{Students}
+  \newcommand{\hcmusInstructorLabel}{Instructor}
+  \newcommand{\hcmusDateLine}{Ho Chi Minh City, \today}
+  \newcommand{\hcmusAckTitle}{Acknowledgements}
+  \newcommand{\hcmusTeamTitle}{Team Information}
+\fi
+
+% ---------- Page layout ----------
+\RequirePackage[a4paper, left=2.5cm, right=2cm, top=2.8cm, bottom=2.5cm, headheight=15pt]{geometry}
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+% Header: course (left) and topic (right); footer: school (left) and page (right).
+% \coursename and \reportname are defined in main.tex.
+\lhead{\coursename}
+\rhead{\reportname}
+\lfoot{\hcmusFooter}
+\rfoot{\hcmusPage~\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+% Chapter-opening pages (contents, references, ...) keep the same header and footer.
+\fancypagestyle{plain}{}
+
+% ---------- Figures, tables, maths ----------
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{placeins}  % \FloatBarrier keeps a figure inside its own subsection
+\RequirePackage[font=small, labelfont=bf, skip=6pt]{caption}
+\RequirePackage{subcaption}
+\RequirePackage{booktabs}
+\RequirePackage{longtable}
+\RequirePackage{multirow}
+\RequirePackage{tabularx}
+% Left-aligned X columns: justified text in narrow table cells leaves large gaps between words.
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+\RequirePackage{array}
+\RequirePackage[table]{xcolor}
+\RequirePackage{amsmath, amssymb, amsthm}
+\RequirePackage{enumitem}
+\setlist{itemsep=2pt, topsep=4pt}
+% A little more room inside table rows.
+\renewcommand{\arraystretch}{1.15}
+
+% ---------- Algorithms and code ----------
+\RequirePackage{algorithm}
+\RequirePackage{algpseudocode}
+\RequirePackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape,
+  stringstyle=\color{red!60!black},
+  numbers=left, numberstyle=\tiny\color{gray},
+  frame=single, rulecolor=\color{gray!50},
+  breaklines=true, showstringspaces=false, tabsize=4,
+  captionpos=b
+}
+\ifhcmus@vietnamese
+  \floatname{algorithm}{Thuật toán}
+  \renewcommand{\lstlistingname}{Mã nguồn}
+\fi
+
+% ---------- Links and table of contents ----------
+\RequirePackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+\RequirePackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries\color{blue}}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\renewcommand{\cftsubsecfont}{\color{blue}}
+\renewcommand{\cftsubsubsecfont}{\color{blue}}
+\setlength{\cftbeforesecskip}{10pt}
+
+% ---------- Helpers ----------
+% Red placeholder text: search the sources for \fillin to find everything left to complete.
+\newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
+
+% Unnumbered front-matter section that still appears in the table of contents.
+\newcommand{\frontsection}[1]{%
+  \section*{#1}%
+  \addcontentsline{toc}{section}{#1}%
+}
+
+% Let long \texttt paths break lines without overflowing the margin.
+\setlength{\emergencystretch}{3em}

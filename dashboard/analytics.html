@@ -1,0 +1,66 @@
+{% set r=report %}
+<nav class="period-switch" aria-label="Khoảng thời gian báo cáo">
+  {% for code,label in [('today','Hôm nay'),('week','7 ngày'),('month','30 ngày')] %}
+  <a href="?period={{ code }}" {% if period==code %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+  {% if period=='day' %}<span aria-current="page">{{ r.start }}</span>{% endif %}
+</nav>
+<section class="insight-summary" aria-label="Tổng quan thời gian sử dụng">
+  <div class="metric feature"><div class="metric-label">Thời gian dùng ứng dụng</div><strong>{{ r.total|compact }}</strong>
+    {% if r.diff is not none %}
+    <span>{{ 'Tăng ' if r.diff>0 else 'Giảm ' if r.diff<0 else 'Bằng kỳ trước' }}{% if r.diff %}{{ r.diff|abs|compact }} so với kỳ trước{% endif %}</span>
+    {% else %}<span>Chưa có kỳ trước để so sánh</span>{% endif %}
+  </div>
+  <div class="metric"><div class="metric-label">Giờ dùng nhiều nhất</div>
+    {% if r.peak_hour is not none %}<strong>{{ '%02d'|format(r.peak_hour) }}–{{ '%02d'|format(r.peak_hour+1) }}h</strong><span>{{ r.peak_sec|compact }} trong khung giờ này</span>
+    {% else %}<strong>—</strong><span>Chưa có thời lượng</span>{% endif %}
+  </div>
+  <div class="metric"><div class="metric-label">Lượt bị chặn</div><strong>{{ r.blocks }}</strong><span>Ứng dụng và tên miền</span></div>
+</section>
+
+<section class="analysis-board" aria-label="Phân tích thời gian sử dụng">
+  <article class="card trend-card">
+    <div class="chart-title"><div><h2>{{ 'Thời gian theo giờ' if r.by_hour else 'Thời gian theo ngày' }}</h2><p>{{ r.start }}{% if r.start!=r.end %} – {{ r.end }}{% endif %} · UTC+7</p></div></div>
+    {% if r.total %}
+    <div class="axes"><div class="y-axis" aria-hidden="true"><span>{{ r.axis|compact }}</span><span>0</span></div>
+      <div class="plot" style="--count:{{ r.chart|length }}">
+      {% for point in r.chart %}
+      {% set tip=point.label ~ ' · ' ~ (point.value|elapsed) %}
+      {% if point.day %}<a class="plot-col" href="?period=day&amp;day={{ point.day }}" aria-label="{{ tip }}. Xem ngày này" title="{{ tip }}">
+      {% else %}<span class="plot-col" title="{{ tip }}" aria-label="{{ tip }}">{% endif %}
+        <i class="plot-bar{% if point.value==r.maximum %} peak{% endif %}" style="--bar:{{ (100*point.value/r.axis)|round(3) }}%"></i>
+        <span class="x-label" aria-hidden="true">{% if point.show_label %}{{ point.label }}{% endif %}</span>
+      {% if point.day %}</a>{% else %}</span>{% endif %}
+      {% endfor %}</div></div>
+    <div class="chart-foot"><span>Trung bình <b>{{ r.average|compact }}/ngày</b></span>{% if not r.by_hour %}<span>Chọn một ngày để xem theo giờ.</span>{% endif %}</div>
+    <details class="data-fold"><summary>Xem số liệu dạng bảng</summary><div class="table-wrap"><table>
+      <thead><tr><th>{{ 'Giờ' if r.by_hour else 'Ngày' }}</th><th>Thời lượng</th></tr></thead><tbody>
+      {% for point in r.chart %}<tr><th scope="row">{% if point.day %}<a href="?period=day&amp;day={{ point.day }}">{{ point.label }}</a>{% else %}{{ point.label }}{% endif %}</th><td>{{ point.value|elapsed }}</td></tr>{% endfor %}
+      </tbody></table></div></details>
+    {% else %}<p class="empty-chart">Chưa có thời lượng ứng dụng trong kỳ này.</p>{% endif %}
+  </article>
+  <article class="card shares-card"><div class="chart-title"><div><h2>Thời gian theo ứng dụng</h2><p>Tỷ trọng trong tổng thời gian đã ghi</p></div></div>
+    {% if r.total %}<div class="donut-row"><div class="donut" aria-hidden="true" style="background:conic-gradient({{ r.gradient }})"><div><b>{{ r.top_share|round|int }}%</b><span>ứng dụng đầu</span></div></div>
+    <ul class="share-legend">{% for item in r.legend %}<li><i style="--swatch:{{ item.color }}"></i><span title="{{ item.name }}">{{ item.name }}</span><b>{{ ('%g'|format(item.part))|replace('.',',') }}%</b></li>{% endfor %}</ul></div>
+    <a class="details-link" href="#apps">Xem thời lượng từng ứng dụng</a>{% else %}<p class="empty-chart">Biểu đồ sẽ hiện khi có ứng dụng được ghi thời lượng.</p>{% endif %}
+  </article>
+</section>
+
+{% if not r.by_hour and r.total %}
+<section class="card rhythm"><div class="chart-title"><div><h2>Khung giờ sử dụng</h2><p>Tổng thời gian theo thứ trong tuần và từng khoảng 4 giờ</p></div></div>
+<div class="heat-wrap"><table class="heat"><thead><tr><th scope="col">Thứ</th>{% for h in [0,4,8,12,16,20] %}<th scope="col">{{ '%02d'|format(h) }}–{{ '%02d'|format(h+4) }}h</th>{% endfor %}</tr></thead><tbody>
+{% for weekday,cells in r.heat_rows %}<tr><th scope="row">{{ weekday }}</th>{% for cell in cells %}<td class="h{{ cell.level }}" title="{{ weekday }} · {{ (loop.index0*4) }}–{{ loop.index*4 }}h · {{ cell.sec|elapsed }}"><span aria-hidden="true">{{ cell.sec|compact if cell.sec else '—' }}</span><span class="sr-only">{{ cell.sec|elapsed }}</span></td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div></section>
+{% endif %}
+
+<div class="grid analytics-ranks"><section class="card" id="apps"><div class="chart-title"><h2>Ứng dụng dùng nhiều nhất</h2></div>
+{% if r.apps %}<ol class="rank-list">{% for name,s in r.apps %}<li><span class="rank-no">{{ loop.index }}</span><div><strong>{{ name }}</strong><div class="rank-track"><i style="width:{{ (100*s/r.apps[0][1])|round(2) }}%"></i></div></div><span>{{ s|elapsed }}</span></li>{% endfor %}</ol>{% else %}<p class="empty">Chưa có thời lượng ứng dụng.</p>{% endif %}</section>
+<section class="card"><div class="chart-title"><h2>Tên miền được hỏi nhiều nhất</h2></div>
+{% if r.domains %}<ol class="rank-list domains">{% for name,n in r.domains %}<li><span class="rank-no">{{ loop.index }}</span><div><strong>{{ name }}</strong><div class="rank-track"><i style="width:{{ (100*n/r.domains[0][1])|round(2) }}%"></i></div></div><span>{{ n }} lượt hỏi DNS</span></li>{% endfor %}</ol>{% else %}<p class="empty">Chưa có truy vấn tên miền.</p>{% endif %}</section></div>
+
+{% if r.blocked_sites %}
+<section class="card stack"><h2>Website bị chặn nhiều nhất</h2>
+<p class="sub">Mỗi lượt là một truy vấn DNS. Báo cáo gộp các tên miền con về miền đăng ký.</p>
+<ul class="records">{% for name,n in r.blocked_sites %}<li class="spread"><span><strong>{{ name }}</strong> · {{ n }} lượt chặn</span>
+{% if child is defined and not kid %}<form action="/reports/{{ child.id }}/domain-check" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="domain" value="{{ name }}"><button class="secondary">Tra luật cho {{ name }}</button></form>{% endif %}</li>{% endfor %}</ul>
+</section>{% endif %}

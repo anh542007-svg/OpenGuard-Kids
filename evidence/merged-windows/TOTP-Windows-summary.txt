@@ -1,0 +1,6 @@
+Tổng hợp từ xác nhận người thử trong hội thoại, không phải log máy chủ.
+Thiết lập TOTP thành công; giao diện sinh sáu mã khôi phục.
+Thiếu mã và sai mã: người thử xác nhận đúng kỳ vọng.
+Đăng nhập bằng mã mới: người thử xác nhận thành công; mã trước đó không được chấp nhận. Không đủ dữ liệu để xác định lý do từ chối mã trước.
+Mã khôi phục và chống dùng lại: câu trả lời ban đầu mâu thuẫn số thứ tự; đã được hiểu là đạt nhưng chưa có xác nhận riêng không mơ hồ. Không nâng thành bằng chứng chắc chắn.
+Không có ảnh audit bật/tắt; chưa xác nhận tắt TOTP. Khuyến nghị vô hiệu hóa khóa/mã đã chia sẻ; không lưu bí mật hoặc mã trong gói.

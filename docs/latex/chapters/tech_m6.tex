@@ -1,0 +1,50 @@
+\section{M6 -- Đồng bộ thời gian và chống chỉnh đồng hồ}
+\label{ch:m6}
+\subsection{Vì sao thời gian hệ thống không đủ an toàn}
+Nếu bộ đếm thời gian sử dụng lấy hiệu giữa hai giá trị ngày giờ Windows do người dùng có thể thay đổi, thao tác chỉnh đồng hồ lùi lại có thể tạo khoảng thời gian âm hoặc làm hệ thống hiểu sai ranh giới ngày. Việc chỉnh tiến đồng hồ cũng có thể làm quota bị trừ quá mức hoặc chuyển sang lịch của ngày khác. Vì vậy, hệ thống cần phân biệt \emph{thời lượng thực tế đã trôi qua} và \emph{thời điểm lịch được sử dụng để áp dụng quy tắc}.
+
+Đề yêu cầu dùng đồng hồ đơn điệu (monotonic clock), đối chiếu thời gian máy chủ theo heartbeat và quy định ngưỡng cảnh báo khi phát hiện chênh lệch đáng ngờ. Đồng hồ đơn điệu đo thời lượng, còn mốc thời gian Server dùng để xác định ngày và ô lịch; Agent lưu mốc đã biết để hỗ trợ hoạt động ngoại tuyến.
+
+\subsection{Nguyên lý bộ đếm của Agent}
+Agent sử dụng \code{time.monotonic()} để đo độ dài mỗi khoảng xử lý. Thời gian tiêu thụ được cộng theo khoảng trôi qua và chỉ khi trạng thái người dùng được xác định là hoạt động hợp lệ. Thành phần đánh giá chính sách sử dụng thời điểm đã căn chỉnh để xác định ngày trong tuần, ô lịch nửa giờ và mốc ân hạn. Mô hình này giúp thao tác chỉnh đồng hồ hệ thống không tự động tăng thời gian còn lại vì khoảng thời gian đơn điệu vẫn phải tăng theo thời gian thực.
+
+\begin{equation}
+\Delta t_i = \max\{0,\,m_i-m_{i-1}\},\qquad
+U_{i+1}=U_i+\Delta t_i\,\mathbf{1}_{\mathrm{active}}.
+\end{equation}
+
+Trong đó $m_i$ là mẫu đồng hồ đơn điệu, $U_i$ là thời lượng đã dùng và $\mathbf{1}_{\mathrm{active}}$ là chỉ báo điều kiện tính giờ. Công thức mô tả nguyên tắc; trong hiện thực phải giới hạn khoảng trôi qua bất thường và xử lý chu kỳ sleep, khóa máy, idle và khởi động lại để không cộng sai.
+
+\subsection{Vai trò thời gian từ Server}
+Heartbeat mang trạng thái thiết bị, lượng thời gian đã sử dụng và phiên bản chính sách; phản hồi có thông tin thời gian máy chủ giúp Agent hiệu chỉnh mốc giờ dùng cho lịch và phát hiện thao tác chỉnh giờ bất thường. Server cũng duy trì mốc thời gian nhất quán để tránh tin hoàn toàn vào đồng hồ tường (wall clock) tại một thời điểm. Việc kiểm tra không đồng nhất với đồng bộ NTP của hệ điều hành; Agent cần so sánh xu hướng thời gian dựa trên khoảng đơn điệu, độ lệch với Server và ngưỡng đã đặt.
+
+Khi không có kết nối, Agent không thể nhận đồng hồ Server mới. Khi đó việc duy trì quota phụ thuộc cách bảo toàn mốc đã biết, giới hạn thời gian hiệu lực chính sách và quy tắc xử lý khi boot.
+
+\subsection{Nghiệm thu chỉnh lùi đồng hồ Windows ba giờ}
+\label{sec:m6clock}
+Phép thử được tiến hành với Agent và Server đang hoạt động trong cùng máy, Server tại \code{127.0.0.1:8443}. Chương trình giám sát ở chế độ chỉ đọc thu trạng thái qua điểm cuối Core, đối chiếu bản ghi \code{clock_drift} theo định danh thiết bị từ bảng \code{event_log} của Server và sử dụng đồng hồ đơn điệu của tiến trình đo để phát hiện bước nhảy của đồng hồ Windows. Người vận hành chỉnh lùi giờ thủ công khoảng ba giờ, giữ trạng thái này ít nhất 25 giây rồi khôi phục lại đồng hồ hệ thống. Phương pháp không can thiệp vào cấu hình Service, DNS hoặc dữ liệu SQLite.
+
+Đường thực thi \code{observe_wall} trong mã nguồn sử dụng điều kiện $|t_{\mathrm{wall}}-t_{\mathrm{trusted}}|>120$ giây để phát hiện sai lệch. Đây là ngưỡng phát hiện được cấu hình trong mã nguồn. Khi lần đầu phát hiện một đợt sai lệch, Agent ghi dấu thời gian cảnh báo và tạo sự kiện \code{clock_drift}. Trong thí nghiệm, trước khi thao tác, thời gian Windows và mốc tin cậy do Server cung cấp có độ lệch quan sát 1,47 giây, trạng thái Core là online và tiến trình Tray có PID hợp lệ.
+
+\begin{table}[H]\centering\small
+\caption{Kết quả định lượng M6 khi chỉnh lùi đồng hồ}\label{tab:m6_clock}
+\begin{tabularx}{\linewidth}{Yl}\toprule
+\textbf{Chỉ số kiểm chứng} & \textbf{Giá trị quan sát}\\\midrule
+Sai lệch đồng hồ khi chỉnh lùi & $-10\,806{,}7$ giây (xấp xỉ $-3$ giờ)\\
+Ngưỡng phát hiện trong mã nguồn & $120$ giây\\
+Quota còn lại đầu/cuối & $5\,262 / 5\,179$ giây\\
+Thời lượng đã sử dụng đầu/cuối & $137 / 220$ giây\\
+Mức tăng quota lớn nhất so với ban đầu & $0$ giây\\
+Sự kiện \code{clock_drift} mới trên Server & $1$\\
+Core duy trì khả năng kết nối & Có\\
+Đồng hồ Windows khôi phục về mốc ban đầu & Có\\
+Kết luận trong phạm vi đo & \code{M6_CLOCK_ROLLBACK_3H=PASS}\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Thời lượng sử dụng tăng 83 giây trong thời gian thử, trong khi quota còn lại giảm 83 giây; không quan sát thấy quota được cấp thêm do thao tác chỉnh lùi và khôi phục giờ Windows. Agent phát hiện chênh lệch lớn và Server ghi thêm một bản ghi \code{clock_drift} cho thiết bị được thử. Dấu thời gian sự kiện tương ứng với mốc tin cậy của Server trong khi đồng hồ hệ thống bị lùi. Core vẫn đáp ứng xuyên suốt các mẫu đo và chương trình giám sát xác nhận đồng hồ Windows quay về đúng mốc sau thao tác thử.
+
+\subsection{Kết luận M6}
+Cơ chế đồng hồ đơn điệu, đối chiếu thời gian Server trong heartbeat và ngưỡng cảnh báo 120 giây đáp ứng nội dung M6. Phép thử chỉnh lùi ba giờ xác nhận quota không tăng và Server ghi nhận một sự kiện sai lệch; Core duy trì hoạt động. Độ chính xác thời lượng và loại trừ thời gian idle/khóa được trình bày trong F1 của báo cáo chính.
+
+Sau chuẩn hóa lược đồ F3, cảnh báo đồng hồ được lưu riêng tại \code{clock_warning}; bản ghi lịch sử được bảo toàn.
